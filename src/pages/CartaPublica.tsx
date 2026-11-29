@@ -3292,7 +3292,7 @@ const CartaPublica: React.FC = () => {
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
                             <label className="text-xs font-black text-gray-800 dark:text-white flex items-center gap-1.5 uppercase tracking-wider">
-                              <Phone size={13} style={{ color: primario }} /> 3. ¿A qué WhatsApp enviamos tus recordatorios? *
+                              <Phone size={13} style={{ color: primario }} /> 3. Tu WhatsApp para confirmar tu cita *
                             </label>
                             {buscandoClienta && (
                               <span className="text-[10px] text-gray-400 flex items-center gap-1 font-bold">
@@ -3329,7 +3329,7 @@ const CartaPublica: React.FC = () => {
                             </div>
                           </div>
                           <p className="text-[10px] text-gray-400 mt-1 pl-1 font-medium">
-                            Te avisamos 2 horas antes de tu cita para que no pierdas tu cupo.
+                            Solo lo usamos para confirmar tu horario.
                           </p>
                         </div>
 
@@ -3340,7 +3340,7 @@ const CartaPublica: React.FC = () => {
                           </label>
                           <input
                             type="text"
-                            placeholder="Tu nombre y apellido"
+                            placeholder="Tu nombre"
                             value={clienteNombre}
                             onChange={e => setClienteNombre(e.target.value)}
                             className="w-full bg-gray-50 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-2xl px-4 py-3 text-sm font-bold outline-none focus:border-rose-400 text-gray-900 dark:text-white transition-colors"
