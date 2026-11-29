@@ -3147,9 +3147,27 @@ const CartaDigital: React.FC = () => {
             <div className="text-xl font-extrabold" style={{ color: 'var(--color-text-primary)' }}>
               {serviciosData.filter(s => s.activo !== false).length} servicios
             </div>
-            <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
-              {categorias.length} categorías activas
-            </p>
+            <div className="flex items-center justify-between mt-2 pt-2 border-t" style={{ borderColor: 'var(--color-border-subtle)' }}>
+              <span className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+                {(config as any).agendamiento_automatico === false ? 'Confirmar por WhatsApp' : 'Reserva automática'}
+              </span>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  const nextVal = (config as any).agendamiento_automatico === false;
+                  setConfig(prev => ({ ...prev, agendamiento_automatico: nextVal } as any));
+                  handleSaveConfig({ agendamiento_automatico: nextVal } as any);
+                }}
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${
+                  (config as any).agendamiento_automatico === false
+                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                }`}
+              >
+                {(config as any).agendamiento_automatico === false ? 'WhatsApp' : 'Auto ON'}
+              </button>
+            </div>
           </div>
 
           <div className="p-4 rounded-2xl border" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border-subtle)' }}>
