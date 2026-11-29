@@ -3149,20 +3149,21 @@ const CartaDigital: React.FC = () => {
             </div>
             <div className="flex items-center justify-between mt-2 pt-2 border-t" style={{ borderColor: 'var(--color-border-subtle)' }}>
               <span className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>
-                {(config as any).agendamiento_automatico === false ? 'Confirmar por WhatsApp' : 'Reserva automática'}
+                {(config.ofertas_dia_config as any)?.agendamiento_automatico === false ? 'Confirmar por WhatsApp' : 'Reserva automática'}
               </span>
               <button
                 type="button"
                 role="switch"
-                aria-checked={(config as any).agendamiento_automatico !== false}
+                aria-checked={(config.ofertas_dia_config as any)?.agendamiento_automatico !== false}
                 disabled={saving}
                 onClick={() => {
-                  const nextVal = (config as any).agendamiento_automatico === false;
-                  setConfig(prev => ({ ...prev, agendamiento_automatico: nextVal } as any));
-                  handleSaveConfig({ agendamiento_automatico: nextVal } as any);
+                  const nextVal = (config.ofertas_dia_config as any)?.agendamiento_automatico === false;
+                  const nextOfertasDia = { ...(config.ofertas_dia_config || { activo: true, titulo: '', subtitulo: '', max_items: 4 }), agendamiento_automatico: nextVal } as any;
+                  setConfig(prev => ({ ...prev, ofertas_dia_config: nextOfertasDia }));
+                  handleSaveConfig({ ofertas_dia_config: nextOfertasDia });
                 }}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                  (config as any).agendamiento_automatico === false
+                  (config.ofertas_dia_config as any)?.agendamiento_automatico === false
                     ? 'bg-gray-300 dark:bg-gray-600'
                     : 'bg-emerald-500'
                 }`}
@@ -3170,7 +3171,7 @@ const CartaDigital: React.FC = () => {
               >
                 <span
                   className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                    (config as any).agendamiento_automatico === false ? 'translate-x-0' : 'translate-x-4'
+                    (config.ofertas_dia_config as any)?.agendamiento_automatico === false ? 'translate-x-0' : 'translate-x-4'
                   }`}
                 />
               </button>
