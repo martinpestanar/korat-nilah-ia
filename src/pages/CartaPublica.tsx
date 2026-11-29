@@ -147,7 +147,7 @@ const MediaCard: React.FC<{ srv: CartaServicio; className?: string }> = ({ srv, 
     );
   }
 
-  return <img src={resolvedMedia} alt={srv.nombre} className={`w-full h-full object-cover ${className}`} loading="lazy" />;
+  return <img src={resolvedMedia} alt={srv.nombre} className={`w-full h-full object-cover ${className}`} loading="lazy" decoding="async" />;
 };
 
 // ─── Component: AntesDespuesSlider (✨ Módulo PRO Interactivo) ───────
@@ -1058,10 +1058,24 @@ const CartaPublica: React.FC = () => {
       servicios: (cat.servicios || []).map(srv => enrichServicio(srv, cat.nombre)),
     }));
 
+    // Unificar categorías duplicadas de uñas/manos en UI sin alterar la BD
+    const normalizeCat = (name: string) =>
+      (name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const unasCat = categoriasEnriquecidas.find(c => normalizeCat(c.nombre) === 'unas');
+    const mergedCategorias = categoriasEnriquecidas.reduce<typeof categoriasEnriquecidas>((acc, cat) => {
+      const norm = normalizeCat(cat.nombre);
+      if (unasCat && (norm === 'unas manos' || norm === 'manos y unas' || norm === 'unas y manos')) {
+        unasCat.servicios = [...(unasCat.servicios || []), ...(cat.servicios || [])];
+        return acc;
+      }
+      acc.push(cat);
+      return acc;
+    }, []);
+
     const sinCategoriaEnriquecida = (data.sinCategoria || []).map(srv => enrichServicio(srv, 'General'));
 
     const listaBase = [
-      ...categoriasEnriquecidas,
+      ...mergedCategorias,
       ...(sinCategoriaEnriquecida.length > 0 ? [{ id: '__sin_cat__', nombre: 'Otros', emoji: '✨', servicios: sinCategoriaEnriquecida } as any] : [])
     ];
 
@@ -1106,6 +1120,21 @@ const CartaPublica: React.FC = () => {
     return rawDestacados;
   }, [todosLosServicios, cfg?.ofertas_dia_config]);
 
+  const modoEstrategia: CartaModoEstrategia = cfg?.modo_estrategia || 'equilibrado';
+
+  // 4. Servicio Top Estrella (para modo 'servicio_top')
+  const servicioTopHero = useMemo(() => {
+    if (modoEstrategia !== 'servicio_top') return null;
+    if (cfg?.servicio_top_id) {
+      for (const cat of todasCategorias) {
+        const found = cat.servicios?.find(s => s.id === cfg.servicio_top_id);
+        if (found) return found;
+      }
+    }
+    // Fallback: primer servicio destacado o primer servicio del catálogo
+    return serviciosDestacados[0] || todasCategorias[0]?.servicios?.[0] || null;
+  }, [modoEstrategia, cfg?.servicio_top_id, todasCategorias, serviciosDestacados]);
+
   // ─── Loading / Error ──────────────────────────────────────────
   if (loading) {
     return (
@@ -1148,23 +1177,23 @@ const CartaPublica: React.FC = () => {
   const ofertaActiva = effectiveOfertaSemana.activa && isOfertaVigente(effectiveOfertaSemana.expira_en);
 
   // ─── Control Inteligente de Neuromarketing (Modo Estratégico de Vitrina) ───
-  const modoEstrategia: CartaModoEstrategia = cfg?.modo_estrategia || 'equilibrado';
-  
-  // 1. Mostrar FOMO Flash Sale en primer fold: solo en 'dias_lentos' o 'personalizado'
-  const shouldRenderFomo = modoEstrategia === 'dias_lentos'
-    ? true
-    : modoEstrategia === 'lujo'
-    ? false
-    : Boolean(cfg?.fomo_banner?.activo && modoEstrategia === 'personalizado');
+  // 1. Mostrar FOMO Flash Sale en primer fold: siempre que esté activo y vigente (al expirar vuelve el Combo Semanal)
+  const isFomoVigente = Boolean(
+    cfg?.fomo_banner?.activo &&
+    (!cfg.fomo_banner.expira_en || isOfertaVigente(cfg.fomo_banner.expira_en))
+  );
+  const shouldRenderFomo = modoEstrategia === 'dias_lentos' ? true : isFomoVigente;
 
   // 2. Mostrar Hero Carousel gigante de ofertas:
   // - En 'lujo': NUNCA (cero agresividad)
   // - En 'equilibrado': mostrar solo si hay oferta, pero compacto (sin invadir)
   // - En 'temporada': SIEMPRE prioritario
-  const shouldRenderHeroCarousel = modoEstrategia === 'lujo'
+  const shouldRenderHeroCarousel = shouldRenderFomo
+    ? false
+    : modoEstrategia === 'lujo'
     ? false
     : modoEstrategia === 'dias_lentos'
-    ? false // En días lentos todo el foco va al FOMO de cupos de hoy
+    ? false
     : Boolean(promoMesActiva || ofertaActiva);
 
   // 3. Mostrar carrusel de Antojos del día:
@@ -1174,19 +1203,6 @@ const CartaPublica: React.FC = () => {
   const shouldRenderAntojos = modoEstrategia === 'lujo' || modoEstrategia === 'dias_lentos'
     ? false
     : (cfg?.ofertas_dia_config?.activo ?? true);
-
-  // 4. Servicio Top Estrella (para modo 'servicio_top')
-  const servicioTopHero = useMemo(() => {
-    if (modoEstrategia !== 'servicio_top') return null;
-    if (cfg?.servicio_top_id) {
-      for (const cat of todasCategorias) {
-        const found = cat.servicios?.find(s => s.id === cfg.servicio_top_id);
-        if (found) return found;
-      }
-    }
-    // Fallback: primer servicio destacado o primer servicio del catálogo
-    return serviciosDestacados[0] || todasCategorias[0]?.servicios?.[0] || null;
-  }, [modoEstrategia, cfg?.servicio_top_id, todasCategorias, serviciosDestacados]);
 
   // ── SVG Doodle Pattern (Halloween + Cute Skulls + Pumpkins + Belleza) — tile 240x240 —
   const halloweenDoodleSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' opacity='0.9'>
@@ -1694,74 +1710,35 @@ const CartaPublica: React.FC = () => {
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             onClick={() => setShowFomoModal(true)}
-            className="w-full px-4 py-3 bg-gradient-to-r from-neutral-950 via-purple-950 to-rose-950 text-white border-b border-rose-500/30 flex flex-col gap-2 cursor-pointer group active:opacity-95 transition-all shadow-inner relative overflow-hidden"
+            className="w-full px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer active:opacity-90 transition-all border-b"
+            style={{
+              backgroundColor: `${primario}14`,
+              borderColor: `${primario}25`,
+            }}
           >
-            {/* Glow de fondo animado */}
-            <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-rose-500/20 blur-2xl pointer-events-none" />
-
-            <div className="flex items-center justify-between gap-3 relative z-10">
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <span className="text-xl animate-pulse shrink-0">
-                  {cfg.fomo_banner.badge_emoji || '⚡'}
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <span className="text-sm shrink-0">{cfg.fomo_banner.badge_emoji || '⚡'}</span>
+              <p className="text-xs font-bold text-gray-900 truncate">
+                <span style={{ color: primario }} className="font-black mr-1">
+                  {cfg.fomo_banner.descuento_tag || 'HOY'}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                    <span className="text-[9px] font-black uppercase tracking-wider bg-rose-600 text-white px-2 py-0.2 rounded-md shadow-xs shrink-0">
-                      {cfg.fomo_banner.descuento_tag || 'OFERTA FLASH 24H'}
-                    </span>
-                  </div>
-                  <p className="text-xs font-black leading-snug text-white/95 line-clamp-2 drop-shadow-2xs">
-                    {cfg.fomo_banner.titulo}
-                  </p>
-                </div>
-              </div>
-
-              {/* Píldora de Acción + Contador regresivo en vivo */}
-              <div className="shrink-0 flex items-center gap-1.5">
-                {fomoTimeLeft ? (
-                  <div className="flex flex-col items-end gap-1">
-                    <span className="text-[9px] font-black uppercase tracking-wider text-rose-300 bg-rose-950/80 px-2 py-0.5 rounded-md border border-rose-500/30 flex items-center gap-1 shadow-xs">
-                      Ver Oferta ➔
-                    </span>
-                    <div className="bg-black/80 border border-rose-500/50 px-2 py-0.5 rounded-full font-mono text-[10px] font-black text-amber-300 flex items-center gap-1 shadow-xs">
-                      <Clock size={10} className="animate-spin text-rose-400" />
-                      <span>{fomoTimeLeft.hours}:{fomoTimeLeft.minutes}:{fomoTimeLeft.seconds}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <span className="bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs px-3 py-1.5 rounded-xl shadow-md flex items-center gap-1">
-                    Reclamar ⚡
-                  </span>
-                )}
-              </div>
+                · {cfg.fomo_banner.titulo}
+              </p>
             </div>
 
-            {/* Barra Visual de Cupos en Vivo (Urgencia Máxima) */}
-            {(() => {
-              const totales = cfg.fomo_banner.cupos_totales || 5;
-              const ocupados = cfg.fomo_banner.cupos_ocupados ?? 3;
-              const restantes = Math.max(0, totales - ocupados);
-              const pct = Math.min(100, Math.max(15, Math.round((ocupados / totales) * 100)));
-
-              return (
-                <div className="bg-black/50 backdrop-blur-md rounded-xl px-2.5 py-1.5 border border-white/10 flex items-center justify-between gap-3 relative z-10">
-                  <div className="flex items-center gap-1.5 text-[10px] font-black text-amber-300 shrink-0">
-                    <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
-                    <span>🔥 Solo {restantes} cupos disponibles para hoy</span>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-1 max-w-[140px]">
-                    <div className="h-2 w-full bg-black/80 rounded-full overflow-hidden p-0.5 border border-white/10">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-red-600 transition-all duration-500"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <span className="text-[9px] font-mono text-gray-400 font-bold shrink-0">{ocupados}/{totales}</span>
-                  </div>
-                </div>
-              );
-            })()}
+            <div className="shrink-0 flex items-center gap-1.5">
+              {fomoTimeLeft && (
+                <span className="font-mono text-[10px] font-bold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
+                  {fomoTimeLeft.hours}:{fomoTimeLeft.minutes}:{fomoTimeLeft.seconds}
+                </span>
+              )}
+              <span
+                className="text-white text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap"
+                style={{ backgroundColor: primario }}
+              >
+                Ver →
+              </span>
+            </div>
           </motion.div>
         </section>
       )}
@@ -2227,107 +2204,82 @@ const CartaPublica: React.FC = () => {
               <div className="relative -mx-4 px-4">
                 <div className="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 px-1">
                   
-                  {/* Slide 1: Combo de la Semana (Tarjeta Elegante Ultra-Premium) */}
+                  {/* Slide 1: 1 sola Oferta Destacada con la paleta del salón */}
                   {ofertaActiva && (
                     <motion.section initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
-                      className={`min-w-[90%] sm:min-w-[92%] snap-start rounded-[32px] p-5 shadow-2xl relative overflow-hidden text-white border flex flex-col justify-between ${
+                      className={`min-w-full snap-start rounded-2xl p-3.5 sm:p-4 shadow-sm relative overflow-hidden border flex flex-col justify-between ${
                         isHalloween
-                          ? 'border-purple-400/50 shadow-purple-950/60'
+                          ? 'text-white border-purple-400/50 shadow-purple-950/60'
                           : isNavidad
-                          ? 'border-amber-300/50 shadow-amber-950/60'
-                          : 'border-emerald-400/30 shadow-emerald-950/30'
+                          ? 'text-white border-amber-300/50 shadow-amber-950/60'
+                          : 'bg-white text-gray-900 border-gray-200/80'
                       }`}
                       style={{
                         background: isHalloween
                           ? `linear-gradient(135deg, rgba(15, 10, 25, 0.97) 0%, rgba(58, 20, 95, 0.97) 100%), url(${halloweenBg}) center/cover`
                           : isNavidad
                           ? `linear-gradient(135deg, rgba(20, 8, 12, 0.97) 0%, rgba(110, 20, 35, 0.97) 100%), url(${christmasBg}) center/cover`
-                          : `linear-gradient(135deg, #022c22 0%, #065f46 50%, #047857 100%)`
+                          : `linear-gradient(135deg, #ffffff 0%, ${primario}10 100%)`
                       }}>
-                      {/* Efectos de Iluminación y Shimmer Superior */}
-                      <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-emerald-400/25 blur-3xl pointer-events-none" />
-                      <div className="absolute -bottom-10 -left-10 w-28 h-28 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
-
-                      <div className="relative z-10 flex flex-col justify-between h-full gap-3">
+                      <div className="relative z-10 flex flex-col justify-between h-full gap-2">
                         <div>
                           {/* Fila superior de Badges */}
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-950/80 backdrop-blur-md px-3 py-1 rounded-full text-emerald-200 border border-emerald-400/30 shadow-sm flex items-center gap-1 whitespace-nowrap">
-                              <Sparkles size={11} className="text-amber-400 shrink-0" />
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <span
+                              className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1 whitespace-nowrap ${
+                                isHalloween || isNavidad ? 'bg-black/40 text-amber-300 border border-white/20' : 'text-gray-700 bg-gray-100'
+                              }`}
+                            >
+                              <Sparkles size={11} style={{ color: isHalloween || isNavidad ? '#fbbf24' : primario }} className="shrink-0" />
                               {isHalloween ? '🎃 OFERTA HALLOWEEN' : isNavidad ? '🎄 OFERTA NAVIDEÑA' : '🔥 COMBO DE LA SEMANA'}
                             </span>
 
                             {/* Badge Ahorro Destacado */}
                             {effectiveOfertaSemana.precio_original && effectiveOfertaSemana.precio_oferta && (
-                              <span className="bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-md whitespace-nowrap shrink-0 border border-amber-300">
-                                ⚡ -{Math.round(((effectiveOfertaSemana.precio_original - effectiveOfertaSemana.precio_oferta) / effectiveOfertaSemana.precio_original) * 100)}% OFF
+                              <span
+                                className="text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0"
+                                style={{ backgroundColor: primario }}
+                              >
+                                -{Math.round(((effectiveOfertaSemana.precio_original - effectiveOfertaSemana.precio_oferta) / effectiveOfertaSemana.precio_original) * 100)}% OFF
                               </span>
                             )}
                           </div>
 
                           {/* Título Principal */}
-                          <h3 className="text-base sm:text-lg font-black tracking-tight leading-snug text-white drop-shadow-sm line-clamp-2">
+                          <h3 className={`text-sm sm:text-base font-black tracking-tight leading-snug line-clamp-2 ${isHalloween || isNavidad ? 'text-white' : 'text-gray-900'}`}>
                             {effectiveOfertaSemana.titulo}
                           </h3>
 
-                          {/* Descripción / Desglose de Incluidos en Pills de Alto Impacto */}
+                          {/* Descripción compacta de 1 línea */}
                           {effectiveOfertaSemana.descripcion && (
-                            <div className="mt-2 text-xs text-emerald-100/90 leading-relaxed font-medium">
-                              {effectiveOfertaSemana.descripcion.includes('+') ? (
-                                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                                  {effectiveOfertaSemana.descripcion.split('+').map((item, idx) => (
-                                    <span key={idx} className="bg-white/10 backdrop-blur-md border border-white/15 px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-emerald-100 flex items-center gap-1">
-                                      ✨ {item.trim()}
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="line-clamp-2 text-white/85 font-normal">{effectiveOfertaSemana.descripcion}</p>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Medidor visual de escasez (FOMO) */}
-                          {effectiveOfertaSemana.cupos_activos && (
-                            <div className="mt-2.5 bg-black/40 backdrop-blur-md rounded-2xl p-2 border border-white/15">
-                              <div className="flex items-center justify-between text-[10px] font-extrabold text-amber-300 mb-1">
-                                <span className="flex items-center gap-1">🔥 Quedan pocos cupos esta semana:</span>
-                                <span className="text-white font-black bg-rose-600 px-1.5 py-0.2 rounded-md">
-                                  {Math.max(0, (effectiveOfertaSemana.cupos_totales || 5) - (effectiveOfertaSemana.cupos_ocupados || 0))} de {effectiveOfertaSemana.cupos_totales || 5} libres
-                                </span>
-                              </div>
-                              <div className="h-1.5 w-full bg-black/60 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-red-500 shadow-sm transition-all duration-700"
-                                  style={{
-                                    width: `${Math.min(100, Math.max(15, Math.round(((effectiveOfertaSemana.cupos_ocupados || 0) / Math.max(1, (effectiveOfertaSemana.cupos_totales || 5))) * 100)))}%`
-                                  }}
-                                />
-                              </div>
-                            </div>
+                            <p className={`mt-0.5 text-[11px] line-clamp-1 font-normal ${isHalloween || isNavidad ? 'text-white/85' : 'text-gray-500'}`}>
+                              {effectiveOfertaSemana.descripcion}
+                            </p>
                           )}
                         </div>
 
-                        {/* Fila Inferior: Bloque de Precios Armónico & Botón con Resplandor */}
-                        <div className="flex items-center justify-between pt-3 mt-1 border-t border-white/15 gap-2">
-                          <div className="flex flex-col">
-                            <span className="text-[10px] uppercase font-bold text-emerald-200/80 leading-none">Precio Especial:</span>
-                            <div className="flex items-baseline gap-1.5 whitespace-nowrap mt-0.5">
-                              <span className="text-xl sm:text-2xl font-black text-amber-300 drop-shadow-xs">
-                                S/ {Number(effectiveOfertaSemana.precio_oferta || 129).toFixed(2)}
+                        {/* Fila Inferior compacta */}
+                        <div className={`flex items-center justify-between pt-1.5 border-t gap-2 ${isHalloween || isNavidad ? 'border-white/15' : 'border-gray-100'}`}>
+                          <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+                            <span
+                              className="text-base sm:text-lg font-black"
+                              style={{ color: isHalloween || isNavidad ? '#fcd34d' : primario }}
+                            >
+                              S/ {Number(effectiveOfertaSemana.precio_oferta || 129).toFixed(2)}
+                            </span>
+                            {effectiveOfertaSemana.precio_original && (
+                              <span className={`text-[11px] line-through font-semibold ${isHalloween || isNavidad ? 'text-white/60' : 'text-gray-400'}`}>
+                                S/ {Number(effectiveOfertaSemana.precio_original).toFixed(2)}
                               </span>
-                              {effectiveOfertaSemana.precio_original && (
-                                <span className="text-xs text-white/50 line-through font-semibold">
-                                  S/ {Number(effectiveOfertaSemana.precio_original).toFixed(2)}
-                                </span>
-                              )}
-                            </div>
+                            )}
                           </div>
 
                           {cfg?.telefono_whatsapp && (
                             <a href={buildWhatsAppLink(effectiveOfertaSemana.titulo)} target="_blank" rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-400 to-yellow-500 text-slate-950 px-4 py-2.5 rounded-2xl font-black text-xs shadow-lg shadow-amber-400/20 active:scale-95 transition-all whitespace-nowrap shrink-0 hover:brightness-105 border border-amber-300">
-                              <Sparkles size={13} className="shrink-0 text-slate-900" /> Reclamar Oferta
+                              className="inline-flex items-center justify-center gap-1 text-white px-3.5 py-1.5 rounded-xl font-bold text-[11px] shadow-sm active:scale-95 transition-all whitespace-nowrap shrink-0"
+                              style={{ backgroundColor: primario }}
+                            >
+                              <Sparkles size={12} className="shrink-0" /> Reclamar
                             </a>
                           )}
                         </div>
@@ -2335,8 +2287,8 @@ const CartaPublica: React.FC = () => {
                     </motion.section>
                   )}
 
-                  {/* Slide 2: Promo del Mes (Tarjeta Ultra-Luxe Violeta) */}
-                  {promoMesActiva && (
+                  {/* Slide 2: Promo del Mes (solo si no hay Oferta de la Semana activa) */}
+                  {!ofertaActiva && promoMesActiva && (
                     <motion.section initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
                       className={`min-w-[90%] sm:min-w-[92%] snap-start rounded-[32px] p-5 shadow-2xl relative overflow-hidden text-white border flex flex-col justify-between ${
                         isHalloween

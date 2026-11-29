@@ -91,6 +91,8 @@ const CartaDigital: React.FC = () => {
   const canBrandingPro = isPro || hasSaaSFeature('carta_digital', 'branding_pro');
 
   const [activeTab, setActiveTab] = useState<CartaTab>('servicios');
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [editingQuickPromo, setEditingQuickPromo] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
@@ -328,6 +330,53 @@ const CartaDigital: React.FC = () => {
       color_secundario: p.secundario,
       color_acento: p.acento,
     }));
+  };
+
+  const activarPromoNeuroventa = async (tipo: 'diaria' | 'semanal') => {
+    const activos = serviciosData.filter(s => s.activo !== false && Number(s.precio) > 0);
+    const s1 = activos[0] || serviciosData[0];
+    const s2 = activos[1] || activos[0];
+
+    if (!s1) {
+      showToast('Agrega al menos 1 servicio para generar una promo', 'error');
+      return;
+    }
+
+    if (tipo === 'diaria') {
+      const finHoy = new Date();
+      finHoy.setHours(23, 59, 59, 999);
+      const nuevoFomo = {
+        ...config.fomo_banner,
+        activo: true,
+        titulo: `⚡ Solo por hoy: ${s1.nombre}`,
+        subtitulo: 'Cupos limitados para hoy · Reserva en 1 clic',
+        descuento_tag: '20% OFF HOY',
+        badge_emoji: '⚡',
+        expira_en: finHoy.toISOString(),
+      };
+      setConfig(prev => ({ ...prev, fomo_banner: nuevoFomo }));
+      await handleSaveConfig({ fomo_banner: nuevoFomo });
+      showToast('⚡ Promo del Día activada (reemplaza temporalmente al combo)', 'success');
+    } else {
+      const finSemana = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      const precioOrig = Number(s1.precio || 80) + (s2 && s2.id !== s1.id ? Number(s2.precio || 60) : 0);
+      const precioOferta = Math.round(precioOrig * 0.8);
+      const nuevaOferta: CartaOfertaSemana = {
+        activa: true,
+        titulo: s2 && s2.id !== s1.id ? `🔥 Dúo ${s1.nombre} + ${s2.nombre}` : `🔥 Experiencia VIP: ${s1.nombre}`,
+        descripcion: s2 && s2.id !== s1.id ? `${s1.nombre} + ${s2.nombre}` : 'Incluye atención preferencial y asesoría personalizada',
+        precio_original: precioOrig,
+        precio_oferta: precioOferta,
+        cupos_activos: true,
+        cupos_totales: 5,
+        cupos_ocupados: 2,
+        expira_en: finSemana.toISOString(),
+      };
+      const fomoOff = { ...config.fomo_banner, activo: false };
+      setConfig(prev => ({ ...prev, oferta_semana: nuevaOferta, fomo_banner: fomoOff }));
+      await handleSaveConfig({ oferta_semana: nuevaOferta, fomo_banner: fomoOff });
+      showToast('🔥 Combo Semanal activado en tu vitrina', 'success');
+    }
   };
 
   // ─── Helpers de render ───────────────────────────────────────────
@@ -3037,106 +3086,333 @@ const CartaDigital: React.FC = () => {
 
       {/* Header */}
       <div className="px-4 pt-4 pb-3 sm:px-6 sm:pt-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-purple-500/20 to-rose-500/20 border border-purple-500/30">
               <Sparkles size={20} className="text-purple-500" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold leading-tight" style={{ color: 'var(--color-text-primary)' }}>Vitrina Digital Inteligente</h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-purple-600 to-rose-600 text-white shadow-xs">
-                  <Crown size={10} /> 1er Mes PRO Cortesía
-                </span>
-              </div>
+              <h1 className="text-lg font-bold leading-tight" style={{ color: 'var(--color-text-primary)' }}>
+                Vitrina Digital
+              </h1>
               <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                Diseñada por el <span className="font-semibold text-purple-600 dark:text-purple-400">Marketing Copilot de Korat</span> · Promociones, FOMO y catálogo cruzados automáticamente.
+                Tu catálogo y promociones en piloto automático con IA.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleRegenerarConIA}
               disabled={generandoIA}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:hover:bg-purple-900/50 dark:text-purple-300 border border-purple-200 dark:border-purple-800/50 disabled:opacity-50"
-              title="Vuelve a analizar los servicios y citas de tu negocio para regenerar copies y promociones flash"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-700 hover:to-rose-700 transition-all shadow-sm disabled:opacity-50"
             >
               <Sparkles size={14} className={generandoIA ? 'animate-spin' : ''} />
-              {generandoIA ? 'Analizando con IA...' : 'Regenerar con IA'}
+              {generandoIA ? 'Actualizando con IA...' : 'Actualizar mi Vitrina con IA'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(publicLink);
+                showToast('🔗 Link de tu vitrina copiado', 'success');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all hover:bg-black/5 dark:hover:bg-white/5"
+              style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+            >
+              <Copy size={14} />
+              Copiar Link
             </button>
             <a
               href={publicLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all shadow-xs"
             >
               <Eye size={14} />
-              Ver Vitrina Pública
+              Ver Vitrina
             </a>
           </div>
         </div>
-
-        {/* Banner de Mes Pro Cortesía */}
-        <div className="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-purple-500/10 via-rose-500/10 to-amber-500/10 border border-purple-500/20 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-base">🎁</span>
-            <span className="text-gray-700 dark:text-gray-200">
-              <strong className="text-purple-600 dark:text-purple-400">Vitrina PRO de Cortesía Activa:</strong> Cuentas regresivas flash, branding premium y agendamiento 1-clic activados sin costo.
-            </span>
-          </div>
-          <span className="font-bold text-[11px] px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 shrink-0">
-            30 Días Restantes
-          </span>
-        </div>
-      </div>
-
-      {/* Sticky Tabs */}
-      <div className="sticky top-0 z-10 px-4 sm:px-6 pb-0" style={{ background: 'var(--color-bg)' }}>
-        <div className="flex gap-1 overflow-x-auto no-scrollbar pb-3 pt-1">
-          {TABS.map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${activeTab === tab.id ? 'text-white shadow-md' : 'hover:bg-white/5'}`}
-              style={{
-                background: activeTab === tab.id ? 'var(--color-brand)' : 'transparent',
-                color: activeTab === tab.id ? 'white' : 'var(--color-text-muted)',
-              }}>
-              {tab.icon}
-              {tab.label}
-              {tab.badge && (
-                <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-black uppercase tracking-wider ${
-                  activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-purple-500/15 text-purple-600 dark:text-purple-300'
-                }`}>
-                  {tab.badge}
-                </span>
-              )}
-              {tab.isPro && !tab.badge && (
-                <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-black uppercase tracking-wider ${
-                  activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-amber-500/15 text-amber-500'
-                }`}>
-                  PRO
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-        <div className="h-px" style={{ background: 'var(--color-border-subtle)' }} />
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
-        <AnimatePresence mode="wait">
-          <motion.div key={activeTab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>
-            {activeTab === 'servicios'  && renderServicios()}
-            {activeTab === 'promos'     && renderPromos()}
-            {activeTab === 'fomo'       && renderFomo()}
-            {activeTab === 'apariencia' && renderApariencia()}
-            {activeTab === 'playbook'   && <CartaPlaybook businessId={businessId} />}
-            {activeTab === 'pro'        && <CartaProShowcase isPro={isPro} onSelectTab={setActiveTab} salonNombre={config.nombre_salon || user?.nombreNegocio || 'Tu Salón'} />}
-            {activeTab === 'preview'    && renderPreview()}
-          </motion.div>
-        </AnimatePresence>
+      <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-5">
+        {/* Resumen Automático (4 tarjetas minimalistas) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-4 rounded-2xl border" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border-subtle)' }}>
+            <div className="text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--color-text-muted)' }}>
+              Catálogo sincronizado
+            </div>
+            <div className="text-xl font-extrabold" style={{ color: 'var(--color-text-primary)' }}>
+              {serviciosData.filter(s => s.activo !== false).length} servicios
+            </div>
+            <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
+              {categorias.length} categorías activas
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl border" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border-subtle)' }}>
+            <div className="text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--color-text-muted)' }}>
+              Servicio Estrella
+            </div>
+            <div className="text-sm font-bold truncate" style={{ color: 'var(--color-text-primary)' }}>
+              {serviciosData.find(s => s.id === config.servicio_top_id)?.nombre ||
+                serviciosData.find(s => s.destacado)?.nombre ||
+                serviciosData[0]?.nombre ||
+                'Selección automática'}
+            </div>
+            <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
+              Destacado en el primer scroll
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl border" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border-subtle)' }}>
+            <div className="text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--color-text-muted)' }}>
+              Promo / Día Lento
+            </div>
+            <div className="text-sm font-bold truncate" style={{ color: 'var(--color-text-primary)' }}>
+              {config.fomo_banner?.activo
+                ? (config.fomo_banner.titulo || 'Flash Sale Activa')
+                : (config.oferta_semana?.activa ? config.oferta_semana.titulo : 'Sin promo activa')}
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              <button
+                type="button"
+                onClick={() => activarPromoNeuroventa('diaria')}
+                disabled={saving}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors disabled:opacity-50"
+              >
+                ⚡ Promo del Día
+              </button>
+              <button
+                type="button"
+                onClick={() => activarPromoNeuroventa('semanal')}
+                disabled={saving}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25 transition-colors disabled:opacity-50"
+              >
+                🔥 Combo Semanal
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingQuickPromo(prev => !prev)}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-muted)' }}
+              >
+                {editingQuickPromo ? 'Cerrar' : '✏️ Editar'}
+              </button>
+            </div>
+            {editingQuickPromo && (
+              <div className="mt-2.5 pt-2.5 border-t space-y-2" style={{ borderColor: 'var(--color-border-subtle)' }}>
+                {config.oferta_semana?.activa && !config.fomo_banner?.activo ? (
+                  <>
+                    <input
+                      type="text"
+                      value={config.oferta_semana?.titulo || ''}
+                      onChange={e =>
+                        setConfig(prev => ({
+                          ...prev,
+                          oferta_semana: { ...prev.oferta_semana, activa: true, titulo: e.target.value },
+                        }))
+                      }
+                      placeholder="Título del combo"
+                      className="w-full px-2.5 py-1.5 rounded-lg text-xs border bg-transparent"
+                      style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+                    />
+                    <input
+                      type="text"
+                      value={config.oferta_semana?.descripcion || ''}
+                      onChange={e =>
+                        setConfig(prev => ({
+                          ...prev,
+                          oferta_semana: { ...prev.oferta_semana, activa: true, descripcion: e.target.value },
+                        }))
+                      }
+                      placeholder="Descripción corta del combo"
+                      className="w-full px-2.5 py-1.5 rounded-lg text-xs border bg-transparent"
+                      style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        value={config.oferta_semana?.precio_oferta ?? ''}
+                        onChange={e =>
+                          setConfig(prev => ({
+                            ...prev,
+                            oferta_semana: { ...prev.oferta_semana, activa: true, precio_oferta: Number(e.target.value) },
+                          }))
+                        }
+                        placeholder="Precio oferta"
+                        className="w-1/2 px-2.5 py-1.5 rounded-lg text-xs border bg-transparent"
+                        style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+                      />
+                      <input
+                        type="number"
+                        value={config.oferta_semana?.precio_original ?? ''}
+                        onChange={e =>
+                          setConfig(prev => ({
+                            ...prev,
+                            oferta_semana: { ...prev.oferta_semana, activa: true, precio_original: Number(e.target.value) },
+                          }))
+                        }
+                        placeholder="Precio normal"
+                        className="w-1/2 px-2.5 py-1.5 rounded-lg text-xs border bg-transparent"
+                        style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+                      />
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={async () => {
+                          await handleSaveConfig({ oferta_semana: { ...config.oferta_semana, activa: true } });
+                          setEditingQuickPromo(false);
+                          showToast('✅ Combo semanal actualizado', 'success');
+                        }}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gray-900 dark:bg-white dark:text-gray-900 disabled:opacity-50 shrink-0"
+                      >
+                        Guardar
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <input
+                      type="text"
+                      value={config.fomo_banner?.titulo || ''}
+                      onChange={e =>
+                        setConfig(prev => ({
+                          ...prev,
+                          fomo_banner: { ...prev.fomo_banner, activo: true, titulo: e.target.value },
+                        }))
+                      }
+                      placeholder="Ej: Solo por hoy: Lifting de pestañas"
+                      className="w-full px-2.5 py-1.5 rounded-lg text-xs border bg-transparent"
+                      style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={config.fomo_banner?.descuento_tag || ''}
+                        onChange={e =>
+                          setConfig(prev => ({
+                            ...prev,
+                            fomo_banner: { ...prev.fomo_banner, activo: true, descuento_tag: e.target.value },
+                          }))
+                        }
+                        placeholder="Ej: 20% OFF HOY"
+                        className="flex-1 px-2.5 py-1.5 rounded-lg text-xs border bg-transparent"
+                        style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+                      />
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={async () => {
+                          await handleSaveConfig({ fomo_banner: { ...config.fomo_banner, activo: true } });
+                          setEditingQuickPromo(false);
+                          showToast('✅ Promo del día actualizada', 'success');
+                        }}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gray-900 dark:bg-white dark:text-gray-900 disabled:opacity-50"
+                      >
+                        Guardar
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 rounded-2xl border" style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border-subtle)' }}>
+            <div className="text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--color-text-muted)' }}>
+              Estilo Visual
+            </div>
+            <div className="text-sm font-bold capitalize" style={{ color: 'var(--color-text-primary)' }}>
+              Paleta {config.paleta || 'rose'}
+            </div>
+            <div className="flex items-center gap-1.5 mt-2">
+              {(Object.entries(CARTA_PALETAS) as [CartaPaleta, typeof CARTA_PALETAS[CartaPaleta]][]).map(([key, pal]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handlePaleta(key)}
+                  title={`Cambiar a paleta ${key}`}
+                  className={`w-5 h-5 rounded-full transition-transform ${config.paleta === key ? 'ring-2 ring-offset-1 ring-gray-900 dark:ring-white scale-110' : 'opacity-75 hover:opacity-100'}`}
+                  style={{ backgroundColor: pal.primario }}
+                />
+              ))}
+            </div>
+            <div className="mt-3 pt-2.5 border-t space-y-1.5" style={{ borderColor: 'var(--color-border-subtle)' }}>
+              <input
+                type="url"
+                value={config.instagram_url || ''}
+                onChange={e => setConfig(prev => ({ ...prev, instagram_url: e.target.value }))}
+                placeholder="Link de Instagram (https://instagram.com/...)"
+                className="w-full px-2.5 py-1 rounded-lg text-[11px] border bg-transparent"
+                style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+              />
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="url"
+                  value={config.maps_url || ''}
+                  onChange={e => setConfig(prev => ({ ...prev, maps_url: e.target.value }))}
+                  placeholder="Link de Google Maps"
+                  className="flex-1 px-2.5 py-1 rounded-lg text-[11px] border bg-transparent"
+                  style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-primary)' }}
+                />
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => handleSaveConfig({ instagram_url: config.instagram_url, maps_url: config.maps_url })}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white bg-gray-900 dark:bg-white dark:text-gray-900 disabled:opacity-50"
+                >
+                  Guardar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Toggle discreto de Personalización Avanzada */}
+        <div className="flex items-center justify-center pt-1">
+          <button
+            type="button"
+            onClick={() => setShowAdvanced(prev => !prev)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition-all hover:bg-black/5 dark:hover:bg-white/5"
+            style={{ borderColor: 'var(--color-border-subtle)', color: 'var(--color-text-muted)' }}
+          >
+            <Sliders size={14} />
+            {showAdvanced ? 'Ocultar personalización avanzada' : 'Personalización avanzada (opcional)'}
+          </button>
+        </div>
+
+        {showAdvanced && (
+          <div className="space-y-4 pt-2 border-t" style={{ borderColor: 'var(--color-border-subtle)' }}>
+            <div className="flex gap-1 overflow-x-auto no-scrollbar pb-2">
+              {TABS.filter(t => ['servicios', 'promos', 'fomo', 'apariencia'].includes(t.id)).map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${activeTab === tab.id ? 'text-white shadow-md' : 'hover:bg-white/5'}`}
+                  style={{
+                    background: activeTab === tab.id ? 'var(--color-brand)' : 'transparent',
+                    color: activeTab === tab.id ? 'white' : 'var(--color-text-muted)',
+                  }}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div key={activeTab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>
+                {activeTab === 'servicios' && renderServicios()}
+                {activeTab === 'promos' && renderPromos()}
+                {activeTab === 'fomo' && renderFomo()}
+                {activeTab === 'apariencia' && renderApariencia()}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        )}
       </div>
     </div>
   );
