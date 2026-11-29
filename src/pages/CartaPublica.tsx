@@ -884,8 +884,8 @@ const CartaPublica: React.FC = () => {
       return;
     }
 
-    // Modo Aprobación por WhatsApp (cuando agendamiento_automatico === false)
-    if ((cfg?.ofertas_dia_config as any)?.agendamiento_automatico === false) {
+    // Modo Aprobación por WhatsApp (por defecto, hasta que el salón active Reserva automática)
+    if ((cfg?.ofertas_dia_config as any)?.agendamiento_automatico !== true) {
       const serviciosTxt = cart.map(c => c.servicio.nombre).join(', ') || 'Servicios';
       const msg = `Hola, soy ${clienteNombre.trim()}. Quiero reservar: ${serviciosTxt} para el ${selectedFecha} a las ${selectedHora}. ¿Me confirmas disponibilidad?`;
       window.open(buildWhatsAppLink(msg), '_blank', 'noopener,noreferrer');
