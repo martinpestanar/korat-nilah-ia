@@ -1545,12 +1545,12 @@ const CartaPublica: React.FC = () => {
         </div>
       )}
 
-      {/* ── GUARDAR EN PANTALLA (App Silenciosa) ─────────────────── */}
-      <AddToHomeScreen
+      {/* ── GUARDAR EN PANTALLA (desactivado para no interrumpir con popups) ── */}
+      {/* <AddToHomeScreen
         businessId={businessId}
         salonNombre={cfg?.nombre_salon || 'Brilla Studio'}
         colorPrimario={primario}
-      />
+      /> */}
 
       {/* ── 1. HEADER MINIMALISTA O TEMÁTICO ─────────────────────────── */}
       <header className={`sticky top-0 z-30 px-4 py-3.5 border-b backdrop-blur-md flex items-center justify-between gap-3 ${
@@ -2561,23 +2561,13 @@ const CartaPublica: React.FC = () => {
             )}
 
             {/* ── 6. LISTADO DEL MENÚ (LOOKBOOK ESTILO CONFIGURADO POR EL SALÓN) ── */}
-            <div className="space-y-6">
-              <div className="flex items-center justify-between pt-1">
-                <div>
-                  <h2 className="text-sm font-black uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
-                    <Sparkles size={14} style={{ color: primario }} />
-                    CATÁLOGO DE EXPERIENCIAS
-                  </h2>
-                  <p className="text-[11px] text-gray-400 font-medium">Toca cualquier servicio para ver detalles, duración y fotos reales</p>
-                </div>
-              </div>
-
+            <div className="space-y-4">
               {todasCategorias.map(cat => {
                 const serviciosVisibles = cat.servicios;
                 if (!serviciosVisibles || serviciosVisibles.length === 0) return null;
 
                 return (
-                  <div key={cat.id} ref={el => { sectionRefs.current[cat.id] = el; }} className="space-y-3.5">
+                  <div key={cat.id} ref={el => { sectionRefs.current[cat.id] = el; }} className="space-y-2.5">
                     {/* Header de Categoría con Acabado Editorial */}
                     <div className="flex items-center justify-between pt-2 pb-1 border-b border-gray-100/80">
                       <div className="flex items-center gap-2">
