@@ -3153,19 +3153,26 @@ const CartaDigital: React.FC = () => {
               </span>
               <button
                 type="button"
+                role="switch"
+                aria-checked={(config as any).agendamiento_automatico !== false}
                 disabled={saving}
                 onClick={() => {
                   const nextVal = (config as any).agendamiento_automatico === false;
                   setConfig(prev => ({ ...prev, agendamiento_automatico: nextVal } as any));
                   handleSaveConfig({ agendamiento_automatico: nextVal } as any);
                 }}
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
                   (config as any).agendamiento_automatico === false
-                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    ? 'bg-gray-300 dark:bg-gray-600'
+                    : 'bg-emerald-500'
                 }`}
+                title="Activar o desactivar reserva automática"
               >
-                {(config as any).agendamiento_automatico === false ? 'WhatsApp' : 'Auto ON'}
+                <span
+                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    (config as any).agendamiento_automatico === false ? 'translate-x-0' : 'translate-x-4'
+                  }`}
+                />
               </button>
             </div>
           </div>
