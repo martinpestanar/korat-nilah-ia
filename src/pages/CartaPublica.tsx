@@ -2295,77 +2295,46 @@ const CartaPublica: React.FC = () => {
                     </motion.section>
                   )}
 
-                  {/* Slide 2: Promo del Mes (solo si no hay Oferta de la Semana activa) */}
+                  {/* Slide 2: Promo del Mes (Estilo Editorial Compacto 60-30-10) */}
                   {!ofertaActiva && promoMesActiva && (
                     <motion.section initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
-                      className={`min-w-[90%] sm:min-w-[92%] snap-start rounded-[32px] p-5 shadow-2xl relative overflow-hidden text-white border flex flex-col justify-between ${
-                        isHalloween
-                          ? 'border-purple-400/50 shadow-purple-900/40'
-                          : isNavidad
-                          ? 'border-amber-300/50 shadow-amber-950/40'
-                          : 'border-purple-400/35 shadow-purple-950/30'
-                      }`}
-                      style={{
-                        background: isHalloween
-                          ? `linear-gradient(135deg, rgba(30, 15, 45, 0.97) 0%, rgba(88, 28, 135, 0.97) 100%), url(${halloweenBg}) center/cover`
-                          : isNavidad
-                          ? `linear-gradient(135deg, rgba(40, 15, 20, 0.97) 0%, rgba(180, 25, 60, 0.97) 100%), url(${christmasBg}) center/cover`
-                          : `linear-gradient(135deg, #3b0764 0%, #4c1d95 60%, #1e1b4b 100%)`
-                      }}>
-                      {/* Efectos de Iluminación de Fondo */}
-                      <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-purple-400/25 blur-3xl pointer-events-none" />
-                      <div className="absolute -bottom-10 -left-10 w-28 h-28 rounded-full bg-pink-500/15 blur-2xl pointer-events-none" />
-
-                      <div className="relative z-10 flex flex-col justify-between h-full gap-3">
+                      className="min-w-full snap-start rounded-2xl p-3.5 sm:p-4 shadow-sm relative overflow-hidden bg-white text-gray-900 border border-gray-200/80 flex flex-col justify-between"
+                      style={{ background: `linear-gradient(135deg, #ffffff 0%, ${primario}10 100%)` }}>
+                      <div className="relative z-10 flex flex-col justify-between h-full gap-2">
                         <div>
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider bg-purple-950/80 backdrop-blur-md px-3 py-1 rounded-full text-purple-200 border border-purple-400/30 shadow-sm flex items-center gap-1 whitespace-nowrap">
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full text-gray-700 bg-gray-100 flex items-center gap-1 whitespace-nowrap">
                               <span>{effectivePromoMes.badge_emoji || '👑'}</span>
-                              {isHalloween ? '🌙 EDICIÓN HALLOWEEN' : isNavidad ? '✨ EDICIÓN DICIEMBRE' : `${effectivePromoMes.badge_texto || 'PROMO EXCLUSIVA DEL MES'}`}
+                              {effectivePromoMes.badge_texto || 'PROMO DEL MES'}
                             </span>
                             {effectivePromoMes.expira_en && (
-                              <span className="text-[10px] font-black uppercase tracking-wider bg-purple-900/80 text-purple-200 px-2.5 py-1 rounded-full border border-purple-300/30 whitespace-nowrap">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full text-white whitespace-nowrap" style={{ backgroundColor: primario }}>
                                 ⏳ {calcCountdown(effectivePromoMes.expira_en)}
                               </span>
                             )}
                           </div>
 
-                          <h3 className="text-base sm:text-lg font-black tracking-tight leading-snug text-white drop-shadow-sm line-clamp-2">
+                          <h3 className="text-sm sm:text-base font-black tracking-tight leading-snug text-gray-900 line-clamp-2">
                             {effectivePromoMes.titulo}
                           </h3>
 
-                          {/* Desglose o Párrafo */}
                           {effectivePromoMes.descripcion && (
-                            <div className="mt-2 text-xs text-purple-100/90 leading-relaxed font-medium">
-                              {effectivePromoMes.descripcion.includes('+') ? (
-                                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                                  {effectivePromoMes.descripcion.split('+').map((item, idx) => (
-                                    <span key={idx} className="bg-white/10 backdrop-blur-md border border-white/15 px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-purple-100 flex items-center gap-1">
-                                      💎 {item.trim()}
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="line-clamp-2 text-white/85 font-normal">{effectivePromoMes.descripcion}</p>
-                              )}
-                            </div>
+                            <p className="mt-0.5 text-[11px] text-gray-500 line-clamp-1 font-normal">
+                              {effectivePromoMes.descripcion}
+                            </p>
                           )}
                         </div>
 
                         {cfg?.telefono_whatsapp && (
-                          <div className="pt-3 flex items-center justify-between border-t border-white/15 gap-2">
-                            <div className="flex flex-col">
-                              <span className="text-[10px] text-purple-200 uppercase font-bold tracking-wider">
-                                ✨ Edición Limitada
-                              </span>
-                              <span className="text-xs text-purple-300/90 font-extrabold">
-                                Cupos VIP Reservados
-                              </span>
-                            </div>
+                          <div className="flex items-center justify-between pt-1.5 border-t border-gray-100 gap-2">
+                            <span className="text-[11px] font-bold text-gray-500">
+                              ✨ Edición Limitada
+                            </span>
 
                             <a href={buildWhatsAppLink(effectivePromoMes.titulo)} target="_blank" rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white px-4 py-2.5 rounded-2xl font-black text-xs shadow-lg shadow-purple-500/25 active:scale-95 transition-all whitespace-nowrap shrink-0 hover:brightness-110 border border-purple-300/30">
-                              <Sparkles size={13} className="text-amber-300 shrink-0" /> Reservar Promo
+                              className="inline-flex items-center justify-center gap-1 text-white px-3.5 py-1.5 rounded-xl font-bold text-[11px] shadow-sm active:scale-95 transition-all whitespace-nowrap shrink-0"
+                              style={{ backgroundColor: primario }}>
+                              <Sparkles size={12} className="shrink-0" /> Reservar
                             </a>
                           </div>
                         )}
