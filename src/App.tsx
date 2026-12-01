@@ -184,6 +184,28 @@ const SaaSModuleGuard: React.FC<{ moduleName: Parameters<ReturnType<typeof useAu
   return <Outlet />;
 };
 
+const TIKTOK_WHATSAPP_URL = `https://wa.me/51921389771?text=${encodeURIComponent(
+  'Hola, vengo de TikTok para probar y quiero saber más información sobre los planes de tu sistema.'
+)}`;
+
+const HolaRedirect: React.FC = () => {
+  React.useEffect(() => {
+    window.location.replace(TIKTOK_WHATSAPP_URL);
+  }, []);
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-white text-gray-800 px-6 text-center">
+      <p className="text-lg font-medium mb-4">Redirigiendo a WhatsApp...</p>
+      <a
+        href={TIKTOK_WHATSAPP_URL}
+        className="px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition-colors"
+      >
+        Abrir WhatsApp ahora
+      </a>
+    </div>
+  );
+};
+
 const AppRoutes: React.FC = () => {
   return (
     <Suspense fallback={<FullscreenLoader />}>
@@ -196,6 +218,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/custom" element={<Navigate to="/mi-negocio" replace />} />
         <Route path="/nosotros" element={<KoratLayout><KoratNosotros /></KoratLayout>} />
         <Route path="/contacto" element={<KoratLayout><KoratContacto /></KoratLayout>} />
+        <Route path="/hola" element={<HolaRedirect />} />
 
         {/* === RECURSOS, PLAYBOOKS & EBOOKS GRATUITOS (/ebooks/...) === */}
         <Route path="/ebooks/la-maquina-de-halloween" element={<EbookHalloweenMachine />} />
