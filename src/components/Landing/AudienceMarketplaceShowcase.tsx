@@ -82,16 +82,16 @@ const AUDIENCES: AudienceCard[] = [
   {
     id: 'lost-90',
     layer: 'crm',
-    emoji: '🛸',
-    title: 'Rescate 90 Días',
-    subtitle: 'Clientas que "se fugaron"',
+    emoji: '💌',
+    title: 'Rescate Cálido',
+    subtitle: 'Día 35–40 sin agendar · sellos activos',
     count: 19,
     color: 'rose',
     gradient: 'from-rose-500/20 to-pink-500/10',
     border: 'border-rose-400/40',
     badge: 'CRM',
     badgeColor: 'bg-rose-100 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-400/30',
-    sampleMessage: 'Te extrañamos! Tenemos algo especial solo para volver ❤️',
+    sampleMessage: 'Tus sellos de Club Glow siguen activos y estás a un paso de tu premio ✨ ¿Lo aprovechamos esta semana?',
     roi: '+S/285 est.',
   },
   // Layer 2: IA
@@ -129,15 +129,15 @@ const AUDIENCES: AudienceCard[] = [
     id: 'birthdays',
     layer: 'ia',
     emoji: '🎂',
-    title: 'Cumpleañeras del Mes',
-    subtitle: 'Sorpresa perfecta = cita asegurada',
+    title: 'Cumpleañeras de la Semana',
+    subtitle: '7 días antes: sellos de regalo (Pickman)',
     count: 12,
     color: 'pink',
     gradient: 'from-pink-500/20 to-fuchsia-500/10',
     border: 'border-pink-400/40',
     badge: 'IA',
     badgeColor: 'bg-pink-100 dark:bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-200 dark:border-pink-400/30',
-    sampleMessage: '¡Feliz cumple, linda! 🎉 Tu regalo de nosotros: 15% OFF en cualquier servicio este mes.',
+    sampleMessage: '¡Se viene tu semana de cumple! 🎂 Te regalamos 2 sellos: quedas a solo 1 de tu premio.',
     roi: '+S/240 est.',
   },
   // Layer 3: Servicios
@@ -225,99 +225,103 @@ export const AudienceMarketplaceShowcase: React.FC = () => {
       {/* The section */}
       <div className="relative max-w-6xl mx-auto">
         {/* Component Header / Marketplace Title */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 text-left">
-          <div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-6 md:mb-10 text-left">
           <div className="max-w-2xl">
-            <h4 className="text-gray-900 dark:text-white font-black text-3xl md:text-5xl mb-4 flex items-center gap-4">
-              <Target className="text-violet-500 w-8 h-8 md:w-10 md:h-10" /> Marketplace de Audiencias
+            <h4 className="text-gray-900 dark:text-white font-black text-2xl sm:text-3xl md:text-5xl leading-tight mb-3 md:mb-4 flex items-center gap-3 md:gap-4">
+              <span className="shrink-0 w-10 h-10 md:w-14 md:h-14 rounded-2xl bg-violet-100 dark:bg-violet-500/20 flex items-center justify-center">
+                <Target className="text-violet-500 w-5 h-5 md:w-8 md:h-8" />
+              </span>
+              Marketplace de Audiencias
             </h4>
-            <p className="text-gray-600 dark:text-gray-400 text-base md:text-lg leading-relaxed">
-              No envíes el mismo mensaje de "Feliz Miércoles" a todas. Nilah segmenta tu base de datos en 
-              <span className="text-gray-900 dark:text-white font-bold"> clusters inteligentes </span> 
-              según el comportamiento real de compra.
-              <span className="text-violet-600 dark:text-violet-400 font-bold block mt-2">Descubre el impacto potencial de cada segmento inteligente.</span>
+            <p className="text-gray-600 dark:text-gray-400 text-[15px] md:text-lg leading-relaxed">
+              No envíes el mismo "Feliz Miércoles" a todas. Nilah agrupa tu base en
+              <span className="text-gray-900 dark:text-white font-bold"> segmentos inteligentes </span>
+              según su comportamiento real de compra y servicio.
+              <span className="text-violet-600 dark:text-violet-400 font-bold block mt-2">Cada segmento recibe el mensaje correcto, en el momento correcto.</span>
             </p>
           </div>
-          </div>
-          <div className="flex items-center gap-4 bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 px-6 py-3 rounded-2xl">
-            <div className="text-center md:text-right">
+          <div className="w-full md:w-auto flex items-center justify-between md:justify-start gap-4 bg-white/80 md:bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 px-5 py-3 rounded-2xl">
+            <div className="text-left md:text-right">
               <p className="text-[10px] text-gray-500 uppercase font-black tracking-widest leading-none mb-1">Impacto Potencial</p>
-              <p className="text-xl md:text-2xl font-black text-emerald-600 dark:text-emerald-400 leading-none">+$1,540.00</p>
+              <p className="text-xl md:text-2xl font-black text-emerald-600 dark:text-emerald-400 leading-none">+$1,540</p>
             </div>
-            <div className="h-10 w-px bg-gray-300 dark:bg-white/10 mx-2 hidden md:block" />
-            <div className="hidden md:block">
+            <div className="h-10 w-px bg-gray-300 dark:bg-white/10" />
+            <div className="text-right md:text-left">
               <p className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-black tracking-widest leading-none mb-1">Clientas</p>
               <p className="text-xl font-black text-gray-900 dark:text-white leading-none">{AUDIENCES.reduce((s, c) => s + c.count, 0)}</p>
             </div>
           </div>
         </div>
 
-        {/* Layer Tabs - More "Native App" feel */}
-        <div className="flex gap-2 overflow-x-auto pb-4 mb-8 scrollbar-hide px-0.5">
+        {/* Layer Tabs — segmented control (sin scroll horizontal en móvil) */}
+        <div className="grid grid-cols-3 gap-2 mb-5 md:mb-8">
           {LAYER_TABS.map(tab => (
             <button
               key={tab.key}
               onClick={() => setActiveLayer(tab.key)}
-              className={`flex-shrink-0 flex items-center flex-col sm:flex-row gap-2 px-6 py-3 md:py-4 rounded-[1.5rem] text-sm font-bold border transition-all duration-300 ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-5 py-2.5 md:py-4 rounded-2xl md:rounded-[1.5rem] text-xs sm:text-sm font-bold border transition-all duration-300 active:scale-95 ${
                 activeLayer === tab.key
-                  ? 'bg-white dark:bg-white text-black border-white shadow-[0_0_20px_rgba(0,0,0,0.1)] dark:shadow-[0_0_20px_rgba(255,255,255,0.15)] scale-[1.02]'
-                  : 'bg-gray-100 dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-white/10'
+                  ? 'bg-gray-900 dark:bg-white text-white dark:text-black border-gray-900 dark:border-white shadow-lg shadow-gray-900/10 dark:shadow-[0_0_20px_rgba(255,255,255,0.15)]'
+                  : 'bg-white/80 dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
-              <span className="text-xl">{tab.emoji}</span>
-              <div className="text-left">
-                <p className="leading-none">{tab.label}</p>
-                <p className={`text-[9px] mt-1 font-medium ${activeLayer === tab.key ? 'text-black/60' : 'text-gray-500'}`}>{tab.desc}</p>
+              <span className="text-lg sm:text-xl leading-none">{tab.emoji}</span>
+              <div className="text-center sm:text-left">
+                <p className="leading-tight whitespace-nowrap">{tab.label}</p>
+                <p className={`hidden sm:block text-[10px] mt-1 font-medium ${activeLayer === tab.key ? 'opacity-60' : 'text-gray-500'}`}>{tab.desc}</p>
               </div>
             </button>
           ))}
         </div>
 
-        {/* Cards Stack - Apiladas horizontalmente con aire */}
-        <div className="flex flex-col gap-4">
+        {/* Cards Stack */}
+        <div className="flex flex-col gap-3 md:gap-4">
           {filtered.map((card) => (
             <div
               key={card.id}
-              className={`group relative text-left rounded-3xl p-5 sm:p-6 border transition-all duration-500 ease-out flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+              className={`group relative text-left rounded-2xl sm:rounded-3xl p-4 sm:p-6 border transition-all duration-500 ease-out flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-5 ${
                 visibleCards.has(card.id) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-              } bg-white dark:bg-[#0A0A0A]/80 backdrop-blur-xl border-gray-200/80 dark:border-white/10 hover:border-violet-400/50 hover:shadow-[0_14px_35px_-10px_rgba(139,92,246,0.14)]`}
+              } bg-white dark:bg-[#0A0A0A]/80 backdrop-blur-xl border-gray-200/80 dark:border-white/10 shadow-sm hover:border-violet-400/50 hover:shadow-[0_14px_35px_-10px_rgba(139,92,246,0.14)]`}
             >
               {/* Barra lateral de color */}
               <div className={`absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b ${card.gradient.replace('/20', '').replace('/15', '').replace('/10', '')} opacity-70 group-hover:opacity-100 transition-opacity`} />
 
               {/* Izquierda: Ícono + Título + Descripción */}
-              <div className="flex items-center gap-4 pl-2 flex-1 min-w-0">
-                <div className={`p-3.5 rounded-2xl bg-gradient-to-br ${card.gradient} border border-white/60 dark:border-white/10 shrink-0 shadow-xs group-hover:scale-105 transition-transform`}>
-                  <span className="text-3xl block">{card.emoji}</span>
+              <div className="flex items-start sm:items-center gap-3 sm:gap-4 pl-1.5 sm:pl-2 flex-1 min-w-0">
+                <div className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-br ${card.gradient} border border-white/60 dark:border-white/10 shrink-0 group-hover:scale-105 transition-transform`}>
+                  <span className="text-2xl sm:text-3xl block leading-none">{card.emoji}</span>
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h5 className="text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white truncate">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-0.5">
+                    <h5 className="text-base sm:text-xl font-extrabold text-gray-900 dark:text-white leading-tight">
                       {card.title}
                     </h5>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${card.badgeColor}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider border ${card.badgeColor}`}>
                       {card.badge}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-[13px] sm:text-sm text-gray-500 dark:text-gray-400 leading-snug">
                     {card.subtitle}
+                  </p>
+                  <p className="mt-2 text-[12px] sm:text-[13px] leading-snug text-gray-700 dark:text-gray-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 rounded-xl rounded-tl-sm px-3 py-2">
+                    💬 {card.sampleMessage}
                   </p>
                 </div>
               </div>
 
-              {/* Derecha: Métricas alineadas en fila */}
-              <div className="flex items-center justify-between md:justify-end gap-6 sm:gap-8 pt-3 md:pt-0 border-t md:border-t-0 border-gray-100 dark:border-white/10 shrink-0">
+              {/* Derecha: Métricas */}
+              <div className="grid grid-cols-3 gap-2 md:flex md:items-center md:justify-end md:gap-8 pt-3 md:pt-0 border-t md:border-t-0 border-gray-100 dark:border-white/10 shrink-0">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">LTV Total</p>
-                  <p className="text-base font-black text-gray-900 dark:text-white tabular-nums">~${card.count * 25} USD</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 whitespace-nowrap">LTV Total</p>
+                  <p className="text-sm sm:text-base font-black text-gray-900 dark:text-white tabular-nums whitespace-nowrap">~${card.count * 25}</p>
                 </div>
-                <div>
+                <div className="text-center md:text-left">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Clientas</p>
-                  <p className="text-base font-black text-gray-900 dark:text-white tabular-nums">{card.count}</p>
+                  <p className="text-sm sm:text-base font-black text-gray-900 dark:text-white tabular-nums">{card.count}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Potencial</p>
-                  <p className="text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{card.roi}</p>
+                  <p className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">{card.roi.replace(' est.', '')}</p>
                 </div>
               </div>
             </div>
@@ -325,14 +329,10 @@ export const AudienceMarketplaceShowcase: React.FC = () => {
         </div>
 
         {/* Marketplace Disclaimer */}
-        <div className="mt-12 flex flex-col items-center gap-4">
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/5 text-gray-600 dark:text-gray-400 text-sm">
-            <Sparkles size={16} className="text-amber-500 dark:text-amber-400" />
-            <span>Este Marketplace se genera automáticamente según los <b className="text-gray-900 dark:text-white">servicios reales</b> de tu salón.</span>
-          </div>
-          <div className="flex items-center gap-2 text-gray-500 text-xs">
-            <Star size={12} className="text-violet-500/50" />
-            <span>Segmentos adaptados al catálogo de servicios de tu negocio</span>
+        <div className="mt-8 md:mt-12 flex flex-col items-center gap-3">
+          <div className="flex items-start sm:items-center gap-3 px-4 sm:px-6 py-3 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/5 text-gray-600 dark:text-gray-400 text-xs sm:text-sm text-left">
+            <Sparkles size={16} className="text-amber-500 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+            <span>Los segmentos se generan automáticamente según los <b className="text-gray-900 dark:text-white">servicios reales</b> de tu salón. Cifras de ejemplo.</span>
           </div>
         </div>
       </div>
@@ -425,25 +425,25 @@ export const LoyaltyEngineShowcase: React.FC = () => {
         </p>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 mb-6 overflow-x-auto pb-1 scrollbar-hide px-1">
+      {/* Tabs — 3 columnas limpias sin truncar texto en móvil */}
+      <div className="grid grid-cols-3 gap-2 mb-6">
         {[
-          { key: 'puntos', label: 'Tarjeta de Sellos VIP', emoji: '💳' },
-          { key: 'ratings', label: 'Control de Margen ($20+)', emoji: '💎' },
-          { key: 'staff', label: 'Escudo Nocturno', emoji: '🌙' },
+          { key: 'puntos', label: 'Club Glow VIP', mobileLabel: 'Sellos VIP', emoji: '💳' },
+          { key: 'ratings', label: 'Escudo 1–5⭐', mobileLabel: 'Escudo 1–5⭐', emoji: '🛡️' },
+          { key: 'staff', label: 'Auditoría Staff', mobileLabel: 'Staff', emoji: '🏆' },
         ].map(tab => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key as typeof activeTab)}
-            className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border transition-all duration-200 active:scale-95 ${
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all duration-200 active:scale-95 ${
               activeTab === tab.key
                 ? 'bg-amber-500 border-amber-400 text-white shadow-lg shadow-amber-500/30'
                 : 'bg-gray-100 dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
-            <span>{tab.emoji}</span>
+            <span className="text-base sm:text-sm leading-none">{tab.emoji}</span>
             <span className="hidden sm:inline">{tab.label}</span>
-            <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
+            <span className="sm:hidden leading-tight whitespace-nowrap">{tab.mobileLabel}</span>
           </button>
         ))}
       </div>

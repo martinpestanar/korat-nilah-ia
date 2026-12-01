@@ -26,6 +26,7 @@ const LandingPage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeEngineFilter, setActiveEngineFilter] = useState<'all' | 'glow' | 'pro'>('all');
   const [activeCreativeTab, setActiveCreativeTab] = useState<'magic' | 'retouch' | 'free' | 'gallery'>('magic');
 
   // Mapping for Nilah Creative images
@@ -265,7 +266,7 @@ const LandingPage: React.FC = () => {
             
             {/* CTA Demo — Desktop */}
             <a
-              href="https://wa.me/51999999999?text=Hola!%20Quiero%20una%20demo%20de%20Nilah%20IA"
+              href="https://wa.me/51926285289?text=Hola!%20Quiero%20una%20demo%20de%20Nilah%20IA"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden md:flex items-center gap-2 rounded-full bg-gray-900 dark:bg-white px-5 py-2.5 text-sm font-bold text-white dark:text-gray-900 shadow-md hover:shadow-lg transition-transform hover:scale-[1.02]"
@@ -299,7 +300,7 @@ const LandingPage: React.FC = () => {
                  Iniciar Sesión
                </Link>
                <a
-                href="https://wa.me/51999999999?text=Hola!%20Quiero%20una%20demo%20de%20Nilah%20IA"
+                href="https://wa.me/51926285289?text=Hola!%20Quiero%20una%20demo%20de%20Nilah%20IA"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 w-full py-3.5 px-4 rounded-xl font-bold bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-md"
@@ -373,75 +374,75 @@ const LandingPage: React.FC = () => {
           </p>
 
           {/* Metrics Inline */}
-          <div className="pt-8 mt-8 md:pt-12 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-4 max-w-3xl mx-auto border-t border-gray-100 dark:border-white/5">
-            <div className="text-center group">
-              <p className="text-3xl font-black text-gray-900 dark:text-white group-hover:text-violet-500 transition-colors">1,000+</p>
-              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Contactos de <span className="whatsapp-highlight">WhatsApp</span><br/>que ya te conocen</p>
+          <div className="pt-8 mt-8 md:pt-12 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-4 max-w-3xl mx-auto border-t border-gray-100 dark:border-white/5">
+            <div className="text-center group p-2 rounded-2xl bg-white/50 md:bg-transparent dark:bg-white/[0.02] md:dark:bg-transparent">
+              <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white group-hover:text-violet-500 transition-colors">30–60m</p>
+              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Escudo post-cita 1–5⭐<br/>en piloto automático</p>
             </div>
-            <div className="text-center group">
-              <p className="text-3xl font-black text-gray-900 dark:text-white group-hover:text-pink-500 transition-colors">4</p>
-              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Campañas automáticas<br/>al mes listas en 1 clic</p>
+            <div className="text-center group p-2 rounded-2xl bg-white/50 md:bg-transparent dark:bg-white/[0.02] md:dark:bg-transparent">
+              <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white group-hover:text-pink-500 transition-colors">24h / 3h</p>
+              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Guardián Anti No-Show<br/>+ ubicación GPS</p>
             </div>
-            <div className="text-center group">
-              <p className="text-3xl font-black text-gray-900 dark:text-white group-hover:text-emerald-500 transition-colors">35/60/90</p>
-              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Días: sistema de<br/>rescate activado</p>
+            <div className="text-center group p-2 rounded-2xl bg-white/50 md:bg-transparent dark:bg-white/[0.02] md:dark:bg-transparent">
+              <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white group-hover:text-emerald-500 transition-colors">18–21d</p>
+              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Radar de retoques y<br/>rescate con sellos</p>
             </div>
-            <div className="text-center group flex flex-col items-center">
-              <p className="text-3xl font-black text-gray-900 dark:text-white flex items-center gap-1"><span className="text-red-500 font-bold">0</span></p>
-              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Mensajes genéricos<br/>enviados (cero spam)</p>
+            <div className="text-center group p-2 rounded-2xl bg-white/50 md:bg-transparent dark:bg-white/[0.02] md:dark:bg-transparent flex flex-col items-center">
+              <p className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-1"><span className="text-emerald-500 font-bold">2</span></p>
+              <p className="text-xs text-gray-500 mt-1 font-medium leading-tight">Clientas rescatadas/mes<br/>y el sistema se paga solo</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* === SECCIÓN 2 - EL PROBLEMA === */}
-      <section id="problema" data-animate className="py-24 bg-gray-50 dark:bg-[#0E0E0E]">
+      <section id="problema" data-animate className="py-16 md:py-24 bg-gray-50 dark:bg-[#0E0E0E]">
         <div className={`mx-auto max-w-5xl px-4 ${getAnimationClass('problema')}`}>
-          <div className="text-center mb-16">
+          <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-gray-200 dark:border-white/10 bg-white dark:bg-[#141414] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
               El problema que nadie nombra
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold leading-tight text-gray-900 dark:text-white max-w-3xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold leading-tight text-gray-900 dark:text-white max-w-3xl mx-auto">
               Tienes cientos de clientas en tu <span className="whatsapp-highlight">WhatsApp</span>. Y un mes flojo.
             </h2>
-            <h3 className="text-2xl md:text-3xl font-medium text-gray-500 dark:text-gray-400 mt-4">
+            <h3 className="text-xl md:text-3xl font-medium text-gray-500 dark:text-gray-400 mt-3 md:mt-4">
               Esas dos cosas no deberían coexistir.
             </h3>
-            <p className="mt-8 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed">
-              Cuando el mes va lento, la primera reacción es hacer un video, publicar en redes, conseguir clientes nuevos. Pero conseguir un cliente nuevo cuesta <span className="font-bold text-rose-500 dark:text-rose-400">5 veces más</span> que reactivar uno que ya te conoce.
+            <p className="mt-6 text-base md:text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed">
+              Cuando el mes va lento, la primera reacción es grabar más Reels o pagar anuncios. Pero conseguir una clienta nueva cuesta <span className="font-bold text-rose-500 dark:text-rose-400">5 veces más</span> que retener a la que ya confía en ti.
               <br/><br/>
-              <b>Y ya los tienes. En tu teléfono. Ahora mismo.</b> Solo que nadie los está moviendo.
+              <b>El balde está roto:</b> atraes 5 clientas nuevas mientras pierdes 10 por falta de seguimiento.
             </p>
           </div>
 
           {/* 4 Dolores Específicos */}
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-4 md:gap-6 max-w-4xl mx-auto">
             {[
               { 
-                emoji: '📲', 
-                title: 'Publicas y esperas.', 
-                desc: <><span className="text-pink-500 font-bold">Publicas en redes.</span> Esperas que te vean. Esperas que recuerden. Esperas que escriban. <b className="text-gray-900 dark:text-gray-100">Tus clientas ya están en tu <span className="whatsapp-highlight">WhatsApp</span>.</b> El canal más directo que existe. Sin algoritmo en el medio.</>
+                emoji: '😶‍🌫️', 
+                title: 'El "Efecto Abandono" post-cita.', 
+                desc: <>Al salir del salón, la clienta siente que ya solo querían su dinero. Si algo no le gustó, por vergüenza te dice <span className="italic">"sí, quedó lindo"</span>, paga y <b className="text-gray-900 dark:text-gray-100">nunca más vuelve</b>.</>
               },
               { 
-                emoji: '💸', 
-                title: 'No sabes a quién hablarle.', 
-                desc: <>El mes va lento y no sabes a quién llamar. No hay un sistema que te diga: <span className="text-violet-500 font-bold bg-violet-50 dark:bg-violet-500/10 px-1 rounded">"estas 40 clientas no vienen hace 60 días — escríbeles hoy."</span> Existe la información. No existe quien la use.</>
+                emoji: '🪪', 
+                title: 'La traición del cartón de sellos.', 
+                desc: <>El <span className="text-rose-500 font-bold">73% pierde su tarjeta física</span> en la cartera o la lavadora. Pierden el cartón, se desmotivan y tú pierdes la recompra.</>
               },
               { 
-                emoji: '😬', 
-                title: 'Miedo a sonar desesperada.', 
-                desc: <>Quieres escribirles pero no sabes cómo sonar. No quieres ser pesada. No quieres un <span className="font-mono text-xs bg-gray-100 dark:bg-white/10 px-1 py-0.5 rounded text-gray-500 dark:text-gray-400">"hola, ¿cuándo vienes?"</span> que suene a cobro de deuda.</>
+                emoji: '🫧', 
+                title: 'Olvidan los cuidados y culpan al salón.', 
+                desc: <>La estilista da indicaciones verbales, pero la clienta olvida el 80% al salir. Si el alisado se arruina o las pestañas se caen, <b className="text-gray-900 dark:text-gray-100">culpa a tu servicio</b>.</>
               },
               { 
-                emoji: '🔕', 
-                title: 'Recordatorios ignorados.', 
-                desc: <><span className="italic text-gray-500">"Tu cita es mañana a las 3pm"</span> — leído, sin respuesta. No es el canal. Es el mensaje. Un <b className="text-emerald-500">activador bien escrito</b> genera respuesta. Un recordatorio aburrido genera silencio.</>
+                emoji: '👻', 
+                title: 'Sillones vacíos por no-shows y retoques.', 
+                desc: <>Citas fantasma que no avisan a tiempo, y clientas que pasaron los 21 días sin que nadie les recuerde su mantenimiento en <span className="whatsapp-highlight">WhatsApp</span>.</>
               }
             ].map((item, i) => (
-              <MagneticCard key={i} className="group flex flex-col bg-white dark:bg-[#141414] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-white/5 hover:border-violet-200 dark:hover:border-violet-500/30 transition-all hover:shadow-xl hover:-translate-y-1" glowColor="rgba(139, 92, 246, 0.15)">
-                <span className="text-4xl mb-4 bg-gray-50 dark:bg-white/5 w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">{item.emoji}</span>
-                <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
-                  <strong className="text-gray-900 dark:text-white block mb-2">{item.title}</strong>
+              <MagneticCard key={i} className="group flex flex-row md:flex-col items-start gap-4 md:gap-0 bg-white dark:bg-[#141414] p-5 md:p-6 rounded-2xl md:rounded-3xl shadow-sm border border-gray-100 dark:border-white/5 hover:border-violet-200 dark:hover:border-violet-500/30 transition-all hover:shadow-xl hover:-translate-y-1" glowColor="rgba(139, 92, 246, 0.15)">
+                <span className="text-2xl md:text-4xl md:mb-4 bg-gray-50 dark:bg-white/5 w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">{item.emoji}</span>
+                <p className="text-gray-600 dark:text-gray-300 text-sm md:text-base leading-relaxed">
+                  <strong className="text-gray-900 dark:text-white block mb-1 md:mb-2 text-base">{item.title}</strong>
                   {item.desc}
                 </p>
               </MagneticCard>
@@ -449,10 +450,10 @@ const LandingPage: React.FC = () => {
           </div>
 
           {/* CAJA DE IMPACTO */}
-          <div className="mt-16 max-w-3xl mx-auto">
-            <div className="relative rounded-3xl bg-white dark:bg-[#111] overflow-hidden shadow-2xl shadow-rose-500/10 border border-rose-100 dark:border-rose-900/30 group">
-              <div className="absolute top-0 left-0 w-2 h-full bg-rose-500" />
-              <div className="p-8 md:p-10">
+          <div className="mt-12 md:mt-16 max-w-3xl mx-auto">
+            <div className="relative rounded-2xl md:rounded-3xl bg-white dark:bg-[#111] overflow-hidden shadow-2xl shadow-rose-500/10 border border-rose-100 dark:border-rose-900/30 group">
+              <div className="absolute top-0 left-0 w-1.5 md:w-2 h-full bg-rose-500" />
+              <div className="p-5 sm:p-8 md:p-10">
                 <h4 className="font-bold text-gray-900 dark:text-white text-xl mb-6">
                   💸 Lo que pierde el salón promedio cada mes por no mover a sus contactos:
                 </h4>
@@ -517,52 +518,51 @@ const LandingPage: React.FC = () => {
 
       {/* CONTINUACIÓN DESDE LA PARTE 1 */}
       {/* === SECCIÓN 3 - LA SOLUCIÓN === */}
-      <section id="marketing" data-animate className="py-24 bg-white dark:bg-[#0A0A0A]">
+      <section id="marketing" data-animate className="py-16 md:py-24 bg-white dark:bg-[#0A0A0A]">
         <div className={`mx-auto max-w-5xl px-4 ${getAnimationClass('marketing')}`}>
-          <div className="text-center mb-16">
+          <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-violet-200 dark:border-violet-500/30 bg-violet-50 dark:bg-violet-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
               La Solución
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold leading-tight text-gray-900 dark:text-white max-w-3xl mx-auto mb-6">
-              Nilah IA no es un chatbot de respuestas automáticas.
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold leading-tight text-gray-900 dark:text-white max-w-3xl mx-auto mb-4 md:mb-6">
+              Nilah IA no es un bot frío de respuestas genéricas.
             </h2>
-            <p className="text-xl md:text-2xl font-semibold text-violet-600 dark:text-violet-400">
-              Es el sistema que convierte tu lista de <span className="whatsapp-highlight">WhatsApp</span> en el canal de ventas más rentable de tu salón.
+            <p className="text-lg md:text-2xl font-semibold text-violet-600 dark:text-violet-400">
+              Es un sistema integral de fidelización y blindaje por <span className="whatsapp-highlight">WhatsApp</span>.
             </p>
-            <p className="mt-6 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Tres módulos conectados. Cada uno resuelve una parte distinta del mismo problema: <span className="font-medium text-gray-900 dark:text-white">tus clientas existen, tienen dinero y están listas para volver.</span> Solo necesitan el mensaje correcto.
+            <p className="mt-4 md:mt-6 text-base md:text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+              Conecta la experiencia en tu salón con <span className="font-medium text-gray-900 dark:text-white">seguimiento humano en el momento exacto</span>: sin apps pesadas que descargar y sin parecer spam.
             </p>
           </div>
 
           <div className="space-y-6">
             {/* BLOQUE 1 - NILAH MARKETING & MARKETPLACE */}
-            <div className="relative rounded-[3rem] bg-white dark:bg-[#07060f] overflow-hidden border border-gray-100 dark:border-white/5 shadow-2xl">
+            <div className="relative rounded-[2rem] md:rounded-[3rem] bg-white dark:bg-[#07060f] overflow-hidden border border-gray-100 dark:border-white/5 shadow-xl md:shadow-2xl">
               {/* Premium Background Gradients */}
               <div className="absolute inset-0 bg-gradient-to-br from-violet-600/5 via-transparent to-fuchsia-600/5 dark:from-violet-600/10 dark:via-transparent dark:to-fuchsia-600/10 pointer-events-none" />
               <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-violet-500/10 dark:bg-violet-500/20 rounded-full blur-[120px] pointer-events-none" />
               <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-fuchsia-500/10 dark:bg-fuchsia-500/20 rounded-full blur-[120px] pointer-events-none" />
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.03),transparent_70%)] pointer-events-none" />
 
-              <div className="p-8 md:p-16 relative z-10">
+              <div className="p-4 sm:p-8 md:p-16 relative z-10">
                 {/* Header Section - Centered for better desktop flow */}
-                <div className="max-w-3xl mx-auto text-center mb-16">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 dark:bg-violet-500/20 px-4 py-2 text-sm font-bold text-violet-700 dark:text-violet-300 mb-6 uppercase tracking-widest">
-                    <Target size={18} /> Marketing IA: 4 Campañas Mensuales
+                <div className="max-w-3xl mx-auto text-center mb-8 md:mb-16 pt-3 md:pt-0">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 dark:bg-violet-500/20 px-3 md:px-4 py-1.5 md:py-2 text-[11px] md:text-sm font-bold text-violet-700 dark:text-violet-300 mb-4 md:mb-6 uppercase tracking-widest">
+                    <Target size={16} /> Segmentación + Micro-Campañas
                   </div>
-                  <h3 className="text-3xl md:text-5xl font-black mb-6 leading-[1.1]">
-                    Tu negocio necesita estar presente.<br/>
-                    <span className="bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-400 dark:to-fuchsia-400 bg-clip-text text-transparent">Nilah lanza 1 campaña semanal por ti.</span>
+                  <h3 className="text-2xl sm:text-3xl md:text-5xl font-black mb-4 md:mb-6 leading-[1.15] md:leading-[1.1]">
+                    No le escribas a todas igual.<br className="hidden sm:block"/>{' '}
+                    <span className="bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-400 dark:to-fuchsia-400 bg-clip-text text-transparent">Nilah sabe a quién escribirle (y a quién no).</span>
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 text-lg md:text-xl leading-relaxed">
-                    Olvídate de pensar qué publicar o a quién escribirle este mes. Nilah IA analiza y segmenta tu base de datos para crear y enviar <span className="text-violet-600 dark:text-violet-400 font-bold">4 campañas mensuales (una por semana)</span> adaptadas a audiencias específicas. Desde rescatar clientas perdidas hasta cross-selling de servicios. Todo generado con copys irresistibles.
+                  <p className="text-gray-600 dark:text-gray-400 text-[15px] md:text-xl leading-relaxed">
+                    Nilah agrupa tus clientas por comportamiento y servicio. Para fechas clave —San Valentín, Día de la Madre, Navidad— arranca <span className="text-violet-600 dark:text-violet-400 font-bold">10 a 14 días antes</span> y envía en <span className="text-violet-600 dark:text-violet-400 font-bold">goteo humano</span>: solo a las clientas correctas, en tandas pequeñas. Agenda llena, cero alertas de Meta.
                   </p>
                 </div>
 
-                {/* Showcase Area - Now Full Width */}
+                {/* Showcase Area - Sin doble caja en móvil */}
                 <div className="relative">
-                  {/* Glassy wrap for the showcase */}
-                  <div className="bg-white/40 dark:bg-white/5 backdrop-blur-md rounded-[2.5rem] p-4 md:p-10 border border-white/40 dark:border-white/10 shadow-xl overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-fuchsia-500/5 pointer-events-none" />
+                  <div className="md:bg-white/40 md:dark:bg-white/5 md:backdrop-blur-md md:rounded-[2.5rem] md:p-10 md:border md:border-white/40 md:dark:border-white/10 md:shadow-xl md:overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-fuchsia-500/5 pointer-events-none hidden md:block" />
                     <div className="relative z-10">
                       <AudienceMarketplaceShowcase />
                     </div>
@@ -570,13 +570,13 @@ const LandingPage: React.FC = () => {
                 </div>
 
                 {/* Bottom Feature List - Horizontal on desktop */}
-                <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="mt-8 md:mt-16 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-8">
                   {[
-                    { title: 'IA Generativa Pro', icon: <Sparkles className="text-violet-500" />, desc: 'Nilah crea todos los copys de venta generados por IA, con 3 versiones por campaña y el tono exacto de tu marca.' },
-                    { title: '1 Campaña Semanal', icon: <Target className="text-fuchsia-500" />, desc: 'Un ritmo perfecto. Lanza mensajes estratégicos cada semana para multiplicar las reservas sin abrumar.' },
-                    { title: 'Cero Spam', icon: <ShieldCheck className="text-emerald-500" />, desc: 'La IA elige y segmenta a quién le escribes. Politica inteligente de "No Spam" garantizada.' }
+                    { title: 'Copys con IA', icon: <Sparkles className="text-violet-500" />, desc: 'Nilah redacta cada mensaje con el tono de tu salón y según el servicio de la clienta.' },
+                    { title: 'Goteo humano', icon: <Target className="text-fuchsia-500" />, desc: '5 a 12 mensajes diarios con pausas aleatorias de 25–55 s. Tu recepción no colapsa.' },
+                    { title: 'Cero spam', icon: <ShieldCheck className="text-emerald-500" />, desc: 'Tope de 25–30 envíos automáticos al día y nunca a números fríos de más de 45 días.' }
                   ].map((feat, i) => (
-                    <div key={i} className="flex gap-4 items-start p-4 rounded-2xl hover:bg-white dark:hover:bg-white/5 transition-colors">
+                    <div key={i} className="flex gap-4 items-start p-4 rounded-2xl bg-white/70 md:bg-transparent dark:bg-white/[0.03] md:dark:bg-transparent border border-gray-100 md:border-transparent dark:border-white/5 hover:bg-white dark:hover:bg-white/5 transition-colors">
                       <div className="h-10 w-10 rounded-xl bg-gray-100 dark:bg-white/5 flex items-center justify-center shrink-0">
                         {feat.icon}
                       </div>
@@ -612,16 +612,283 @@ const LandingPage: React.FC = () => {
           <LoyaltyEngineShowcase />
 
           {/* CTA strip */}
-          <div className="mt-12 text-center">
+          <div className="mt-10 md:mt-12 text-center">
             <a
-              href="https://wa.me/51999999999?text=Hola!%20Quiero%20ver%20el%20sistema%20de%20puntos%20de%20Nilah%20IA"
+              href="https://wa.me/51926285289?text=Hola!%20Quiero%20ver%20el%20sistema%20de%20sellos%20de%20Nilah%20IA"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-400 px-8 py-4 text-base font-bold text-white shadow-xl shadow-amber-500/30 transition-all hover:scale-105 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-400 px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-white shadow-xl shadow-amber-500/30 transition-all hover:scale-105 active:scale-95"
             >
               <Gift size={18} /> Quiero fidelizar a mis clientas →
             </a>
-            <p className="mt-3 text-xs text-gray-500">Las clientas que canjean premios gastan un <span className="text-emerald-400 font-bold">40% más</span> que las que no.</p>
+            <p className="mt-3 text-xs text-gray-500">Las clientas que canjean premios gastan un <span className="text-emerald-600 dark:text-emerald-400 font-bold">40% más</span> que las que no.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* === SECCIÓN: ESCUDO DE REPUTACIÓN 1-5⭐ & AUDITORÍA STAFF === */}
+      {/* ============================================================ */}
+      <section id="como-funciona" className="py-16 md:py-24 bg-gradient-to-b from-emerald-50/50 via-white to-teal-50/30 dark:from-[#07120E] dark:via-[#0A0A0A] dark:to-[#0A0A0A] relative overflow-hidden">
+        <div className="mx-auto max-w-5xl px-4 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14">
+            <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <ShieldCheck size={14} /> Escudo de Reputación · 30–60 min post-cita
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
+              Frena el "Efecto Abandono" y{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">
+                blinda tu reputación en Google.
+              </span>
+            </h2>
+            <p className="mt-4 text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+              Por vergüenza, casi ninguna clienta te dice en la cara que algo no le gustó: dice <i>"sí, lindo gracias"</i>, paga y no vuelve. A los 30–60 minutos de salir, Nilah le pregunta por WhatsApp cómo se sintió y filtra la respuesta en dos rutas:
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 md:gap-6">
+            {/* Ruta 4-5 estrellas */}
+            <div className="rounded-3xl bg-white dark:bg-[#0D1612] border border-emerald-200/80 dark:border-emerald-500/20 p-6 sm:p-8 shadow-lg shadow-emerald-500/5">
+              <div className="flex items-center justify-between gap-3 mb-5">
+                <span className="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-black uppercase tracking-wider">
+                  Ruta 4 a 5 ⭐ · Clienta Feliz
+                </span>
+                <span className="text-2xl">🎉</span>
+              </div>
+              <div className="space-y-3 text-sm sm:text-base text-gray-600 dark:text-gray-300">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Agradecimiento inmediato y automático por WhatsApp.</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Acreditación de sellos + <b>animación de confeti</b> en su tarjeta digital.</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Invitación directa a dejar reseña pública en <b>Google Maps</b>.</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Ruta 1-3 estrellas */}
+            <div className="rounded-3xl bg-white dark:bg-[#170D10] border border-rose-200/80 dark:border-rose-500/20 p-6 sm:p-8 shadow-lg shadow-rose-500/5">
+              <div className="flex items-center justify-between gap-3 mb-5">
+                <span className="px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-black uppercase tracking-wider">
+                  Ruta 1 a 3 ⭐ · Alerta Roja Privada
+                </span>
+                <span className="text-2xl">🛡️</span>
+              </div>
+              <div className="space-y-3 text-sm sm:text-base text-gray-600 dark:text-gray-300">
+                <div className="flex items-start gap-3">
+                  <Shield size={18} className="text-rose-500 shrink-0 mt-0.5" />
+                  <span><b>Filtro estricto:</b> NO se envía enlace público de Google Maps.</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Shield size={18} className="text-rose-500 shrink-0 mt-0.5" />
+                  <span>Canal empático para que se desahogue en privado + <b>alerta en caliente</b> a la dueña.</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Shield size={18} className="text-rose-500 shrink-0 mt-0.5" />
+                  <span><b>Sellos diferidos 24h</b> para no mezclar la fricción con el regalo.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* === SECCIÓN: CUMPLEAÑOS VIP EN 2 TIEMPOS === */}
+      {/* ============================================================ */}
+      <section id="cumpleanos" className="py-16 md:py-24 bg-gradient-to-b from-rose-50/50 via-pink-50/30 to-white dark:from-[#160A12] dark:via-[#0D0A0E] dark:to-[#0A0A0A] relative overflow-hidden">
+        <div className="mx-auto max-w-5xl px-4 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14">
+            <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-pink-200 dark:border-pink-500/30 bg-pink-50 dark:bg-pink-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-pink-700 dark:text-pink-400">
+              <Gift size={14} /> Cumpleaños VIP en 2 Tiempos
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
+              No la felicites cuando ya está de fiesta.{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-rose-500">
+                Haz que venga 7 días antes.
+              </span>
+            </h2>
+            <p className="mt-4 text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+              El día de su cumpleaños está con su familia o saliendo. Nilah activa una secuencia en <b>2 tiempos</b> diseñada para que agende su arreglo durante su semana previa.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 md:gap-6">
+            <div className="rounded-3xl bg-white dark:bg-[#140E13] border border-pink-200/80 dark:border-pink-500/20 p-6 sm:p-8 shadow-sm">
+              <span className="inline-block px-3 py-1 rounded-full bg-pink-100 dark:bg-pink-500/20 text-pink-700 dark:text-pink-300 text-xs font-black uppercase tracking-wider mb-4">
+                Tiempo 1 · 7 Días Antes
+              </span>
+              <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Regalo de Sellos VIP</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+                El sistema revisa cuántos sellos tiene y le regala los justos para dejarla a <b>1 solo sello</b> de su premio (o le envía un pase VIP si no usa sellos).
+              </p>
+              <div className="rounded-2xl rounded-tl-sm bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 p-3.5 text-xs sm:text-sm text-gray-700 dark:text-gray-200">
+                💬 <i>"¡Se viene tu semana de cumple! 🎂 Te regalamos 2 sellos en Club Glow: quedas a <b>solo 1 sello</b> de tu premio. ¿Agendamos esta semana?"</i>
+              </div>
+            </div>
+
+            <div className="rounded-3xl bg-white dark:bg-[#140E13] border border-rose-200/80 dark:border-rose-500/20 p-6 sm:p-8 shadow-sm">
+              <span className="inline-block px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-black uppercase tracking-wider mb-4">
+                Tiempo 2 · El Día Exacto
+              </span>
+              <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Felicitación Afectiva Pura</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+                El día de su cumpleaños recibe un mensaje cálido y genuino de tu salón, sin presión comercial ni ofertas agresivas. Construye vínculo emocional real.
+              </p>
+              <div className="rounded-2xl rounded-tl-sm bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 p-3.5 text-xs sm:text-sm text-gray-700 dark:text-gray-200">
+                💬 <i>"¡Feliz cumpleaños, Sofía! 🎉 Todo el equipo te desea un día increíble. Gracias por dejarnos ser parte de tu estilo 💜"</i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* === SECCIÓN: GUARDIÁN ANTI NO-SHOW (24H / 3H + GPS) === */}
+      {/* ============================================================ */}
+      <section id="anti-noshow" className="py-16 md:py-24 bg-gradient-to-b from-indigo-50/50 via-white to-violet-50/30 dark:from-[#0B0A18] dark:via-[#0A0A0A] dark:to-[#0A0A0A] relative overflow-hidden">
+        <div className="mx-auto max-w-5xl px-4 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14">
+            <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+              <Bell size={14} /> Guardián Anti No-Show · Plan Nilah Pro
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
+              Cero sillones vacíos por{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">
+                citas fantasma.
+              </span>
+            </h2>
+            <p className="mt-4 text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+              Un recordatorio aburrido se ignora. Nilah protege tu agenda en dos momentos clave para confirmar asistencia o liberar el espacio a tiempo.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 md:gap-6">
+            <div className="rounded-3xl bg-white dark:bg-[#10101A] border border-indigo-200/80 dark:border-indigo-500/20 p-6 sm:p-8 shadow-sm">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm shadow-md shadow-indigo-500/25">24h</div>
+                <div>
+                  <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">24 Horas Antes</h3>
+                  <p className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">Confirmación o Reprogramación</p>
+                </div>
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                Confirma su asistencia con un toque o le permite reprogramar con anticipación para que puedas llenar ese sillón con otra clienta.
+              </p>
+            </div>
+
+            <div className="rounded-3xl bg-white dark:bg-[#10101A] border border-violet-200/80 dark:border-violet-500/20 p-6 sm:p-8 shadow-sm">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-violet-600 text-white flex items-center justify-center font-black text-sm shadow-md shadow-violet-500/25">3h</div>
+                <div>
+                  <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">3 Horas Antes + GPS</h3>
+                  <p className="text-xs text-violet-600 dark:text-violet-400 font-bold">Cuenta Regresiva & Ubicación</p>
+                </div>
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                Envía el recordatorio final con la <b>ubicación GPS exacta</b> de tu salón, tiempo estimado y recomendaciones previas a la cita.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* === SECCIÓN: GUÍA DE CUIDADOS POST-CITA (24H Y DÍA 7-10) === */}
+      {/* ============================================================ */}
+      <section id="cuidados" className="py-16 md:py-24 bg-gradient-to-b from-sky-50/50 via-white to-cyan-50/30 dark:from-[#071118] dark:via-[#0A0A0A] dark:to-[#0A0A0A] relative overflow-hidden">
+        <div className="mx-auto max-w-5xl px-4 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14">
+            <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+              <Sparkles size={14} /> Blindaje Técnico · Plan Nilah Pro
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
+              Tu clienta olvida el 80% de los cuidados.{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-cyan-500">
+                Nilah se los recuerda por ti.
+              </span>
+            </h2>
+            <p className="mt-4 text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+              Si el alisado se arruina o las pestañas se caen por mal cuidado en casa, la clienta culpa al salón. Nilah protege tu trabajo en <b>2 tiempos exactos</b> (sin saturar el chat):
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 md:gap-6">
+            <div className="rounded-3xl bg-white dark:bg-[#0B141A] border border-sky-200/80 dark:border-sky-500/20 p-6 sm:p-8 shadow-sm">
+              <span className="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-xs font-black uppercase tracking-wider mb-3">
+                Tiempo 1 · A las 24 Horas
+              </span>
+              <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Cuidados Críticos Inmediatos</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                Guía específica según el servicio: no lavar el cabello las primeras 48h tras keratina, no mojar extensiones de pestañas las primeras 24h o hidratar cutículas.
+              </p>
+            </div>
+
+            <div className="rounded-3xl bg-white dark:bg-[#0B141A] border border-cyan-200/80 dark:border-cyan-500/20 p-6 sm:p-8 shadow-sm">
+              <span className="inline-block px-3 py-1 rounded-full bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-black uppercase tracking-wider mb-3">
+                Tiempo 2 · Día 7 a 10
+              </span>
+              <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Mantenimiento & Protección</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                Tips para prolongar la duración en casa (shampoo sin sal, protector térmico, cepillado) y prepara el terreno para su próximo retoque.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 max-w-3xl mx-auto rounded-2xl bg-sky-50/80 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 px-5 py-3.5 text-center text-xs sm:text-sm text-sky-800 dark:text-sky-300 font-medium">
+            🧠 <b>Sincronización inteligente:</b> Si la clienta calificó 1–3⭐ en el Escudo de Reputación, este flujo se omite o adapta automáticamente para no generar fricción.
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* === SECCIÓN: RADAR DE RETOQUES & RESCATE CÁLIDO === */}
+      {/* ============================================================ */}
+      <section id="retoques" className="py-16 md:py-24 bg-gradient-to-b from-amber-50/50 via-white to-orange-50/30 dark:from-[#140E06] dark:via-[#0A0A0A] dark:to-[#0A0A0A] relative overflow-hidden">
+        <div className="mx-auto max-w-5xl px-4 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14">
+            <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <Clock size={14} /> Radar de Recompra · Plan Nilah Pro
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight">
+              Recupera a tus clientas{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-500">
+                antes de que se enfríen.
+              </span>
+            </h2>
+            <p className="mt-4 text-sm sm:text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+              Olvídate de los mensajes fríos a los 60 o 120 días (que disparan bloqueos en WhatsApp). Nilah actúa en el ciclo real del servicio y usa sus sellos para que vuelva feliz.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 md:gap-6">
+            <div className="rounded-3xl bg-white dark:bg-[#14100A] border border-amber-200/80 dark:border-amber-500/20 p-6 sm:p-8 shadow-sm">
+              <span className="inline-block px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-black uppercase tracking-wider mb-3">
+                Tiempo 1 · Día 18 a 21
+              </span>
+              <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Retoque Natural por Servicio</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                Tono de asesoría profesional según su último servicio (uñas acrílicas, tinte, pestañas) para cuidar su base natural antes de que se quiebre o crezca de más.
+              </p>
+            </div>
+
+            <div className="rounded-3xl bg-white dark:bg-[#14100A] border border-orange-200/80 dark:border-orange-500/20 p-6 sm:p-8 shadow-sm">
+              <span className="inline-block px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 text-xs font-black uppercase tracking-wider mb-3">
+                Tiempo 2 · Día 35 a 40
+              </span>
+              <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mb-2">Rescate Cálido con Club Glow</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+                Si no agendó en el Día 18–21, Nilah la rescata desde sus beneficios acumulados. Cero sensación de spam: lo percibe como un aviso de sus propios puntos.
+              </p>
+              <div className="rounded-2xl rounded-tl-sm bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 p-3 text-xs sm:text-sm text-gray-700 dark:text-gray-200">
+                💬 <i>"Tus sellos de Club Glow siguen activos y estás a un paso de tu premio. ¿Te gustaría aprovecharlo esta semana?"</i>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -748,95 +1015,88 @@ const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      <section id="precios" data-animate className="py-24 bg-white dark:bg-[#0A0A0A]">
-        <div className={`mx-auto max-w-6xl px-4 ${getAnimationClass('precios')}`}>
-          <div className="text-center mb-16">
+      <section id="precios" data-animate className="py-16 md:py-24 bg-white dark:bg-[#0A0A0A]">
+        <div className={`mx-auto max-w-5xl px-4 ${getAnimationClass('precios')}`}>
+          <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center gap-2 mb-4 rounded-full border border-pink-200 dark:border-pink-500/30 bg-pink-50 dark:bg-pink-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400">
               Inversión
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold mb-4">Un sistema. Tres niveles.</h2>
-            <p className="text-lg text-gray-500 dark:text-gray-400">Precios en USD · Equivalencia en Soles para Perú.</p>
+            <h2 className="text-3xl md:text-5xl font-extrabold mb-3 md:mb-4">Un sistema integral. Dos planes.</h2>
+            <p className="text-base md:text-lg text-gray-500 dark:text-gray-400">Precios en USD · Equivalencia referencial en Soles para Perú.</p>
             {/* Urgency banner */}
-            <div className="mt-5 inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-5 py-2.5 rounded-full">
-              <span className="relative flex h-2 w-2">
+            <div className="mt-5 inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 sm:px-5 py-2 rounded-full">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
               </span>
-              <p className="text-sm font-bold text-amber-700 dark:text-amber-400">Precio de lanzamiento activo — primeros 20 salones. Sube cuando se complete el cupo.</p>
+              <p className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-400">Con que el sistema rescate 2 clientas al mes, se paga solo.</p>
             </div>
           </div>
-          
-          {/* Pricing Grid: Nilah Free, Glow Pro, & Glow Elite */}
-          <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6 mb-12 max-w-[85rem] px-4 mx-auto">
-            
-            {/* PLAN FREE */}
+
+          {/* Pricing Grid: Nilah Glow ($69) & Nilah Pro ($109) */}
+          <div className="grid lg:grid-cols-2 gap-8 mb-12 max-w-5xl mx-auto">
+
+            {/* PLAN NILAH GLOW ($69) */}
             <div className="h-full relative">
               <ParallaxTiltWrapper className="h-full">
                 <div className="neon-border-container relative bg-white dark:bg-[#040f0a] rounded-[2rem] p-0.5 shadow-xl ultra-card-shadow-emerald h-full overflow-hidden group hover:shadow-emerald-500/30 transition-shadow">
                   <div className="neon-border-glow-emerald" />
-                
+
                   <div className="relative z-10 bg-white dark:bg-[#040f0a] rounded-[1.95rem] p-6 lg:p-8 flex flex-col h-full">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-                    
+
                     <div className="relative z-10 flex flex-col h-full">
                       <div className="flex justify-between items-start mb-5">
                         <div>
-                          <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Nilah Free</h3>
-                          <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest mt-1">Para empezar · Hasta 100 clientas</p>
+                          <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Nilah Glow</h3>
+                          <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mt-1">Entrada · Rápido ROI · 3 Motores</p>
                         </div>
-                        <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                          <Calendar size={20} className="text-white" />
+                        <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 shrink-0">
+                          <Gift size={20} className="text-white" />
                         </div>
                       </div>
-                      
+
                       <div className="mb-6">
                         <div className="flex items-baseline gap-1.5 mb-1">
-                          <span className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tighter">S/ 0</span>
-                          <span className="text-gray-500 font-semibold text-xs">/mes para siempre</span>
+                          <span className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tighter">$69</span>
+                          <span className="text-gray-500 font-semibold text-xs">USD / mes</span>
                         </div>
-                        <p className="text-sm text-emerald-600 dark:text-emerald-400 font-semibold">Sin tarjeta de crédito</p>
+                        <p className="text-sm text-emerald-600 dark:text-emerald-400 font-bold">~S/ 249 / mes · Fidelización & Blindaje</p>
                       </div>
 
                       <div className="space-y-2.5 mb-6">
                         {[
                           {
-                            icon: <Calendar size={17} className="text-white" />,
-                            bg: 'bg-emerald-600 shadow-emerald-500/20',
-                            border: 'border-emerald-500/20',
-                            title: 'Agenda básica',
-                            desc: 'Vista lista y mensual de tus citas. Tú agendas, tú controlas.'
+                            icon: <Star size={17} className="text-white" />,
+                            bg: 'bg-amber-500 shadow-amber-500/20',
+                            border: 'border-amber-500/20',
+                            title: 'Club Glow (Sellos VIP en WhatsApp)',
+                            desc: 'Billetera digital sin apps (hitos 4, 8 y 12) + Wizard de margen 10–15% y filtro anti-fraude.'
                           },
                           {
-                            icon: <Users size={17} className="text-white" />,
-                            bg: 'bg-cyan-500 shadow-cyan-500/20',
-                            border: 'border-cyan-500/20',
-                            title: 'Tus clientas + ficha técnica',
-                            desc: 'Ver tu lista de clientas y su historial de servicios y notas.'
+                            icon: <ShieldCheck size={17} className="text-white" />,
+                            bg: 'bg-emerald-600 shadow-emerald-500/20',
+                            border: 'border-emerald-500/20',
+                            title: 'Escudo de Reputación 1–5⭐',
+                            desc: '30–60 min post-cita: 4–5⭐ van a Google Maps + confeti; 1–3⭐ alertan en privado a la dueña.'
+                          },
+                          {
+                            icon: <Heart size={17} className="text-white" />,
+                            bg: 'bg-pink-500 shadow-pink-500/20',
+                            border: 'border-pink-500/20',
+                            title: 'Cumpleaños VIP en 2 Tiempos',
+                            desc: '7 días antes con regalo de sellos (a 1 sello del premio) + felicitación el día exacto.'
                           },
                           {
                             icon: <BarChart3 size={17} className="text-white" />,
-                            bg: 'bg-violet-500 shadow-violet-500/20',
-                            border: 'border-violet-500/20',
-                            title: 'Dashboard operativo',
-                            desc: 'Métricas del día y los servicios que más piden tus clientas.'
-                          },
-                          {
-                            icon: <Wallet size={17} className="text-white" />,
-                            bg: 'bg-pink-500 shadow-pink-500/20',
-                            border: 'border-pink-500/20',
-                            title: 'Finanzas básicas',
-                            desc: 'Resumen de ingresos y control de tus gastos del salón.'
-                          },
-                          {
-                            icon: <Settings size={17} className="text-white" />,
-                            bg: 'bg-amber-500 shadow-amber-500/20',
-                            border: 'border-amber-500/20',
-                            title: 'Configuración inicial',
-                            desc: 'Tu información general y tu catálogo de servicios con precios.'
+                            bg: 'bg-cyan-600 shadow-cyan-500/20',
+                            border: 'border-cyan-500/20',
+                            title: 'Auditoría de Staff & Ficha de Clienta',
+                            desc: 'Termómetro de calidad por estilista, agenda e historial completo en tiempo real.'
                           },
                         ].map((feat, i) => (
-                          <div key={i} className={`flex items-center gap-3 p-3 rounded-xl glass-widget border ${feat.border} shadow-sm`}>
-                            <div className={`w-8 h-8 rounded-lg ${feat.bg} shadow-lg flex items-center justify-center shrink-0`}>
+                          <div key={i} className={`flex items-start gap-3 p-3 rounded-xl glass-widget border ${feat.border} shadow-sm`}>
+                            <div className={`w-8 h-8 rounded-lg ${feat.bg} shadow-lg flex items-center justify-center shrink-0 mt-0.5`}>
                               {feat.icon}
                             </div>
                             <div>
@@ -847,21 +1107,16 @@ const LandingPage: React.FC = () => {
                         ))}
                       </div>
 
-                      <div className="mb-4 p-3 rounded-xl bg-gray-50 dark:bg-white/5 border border-dashed border-gray-200 dark:border-white/10">
-                        <p className="text-[11px] text-gray-400 dark:text-gray-500 text-center leading-relaxed">
-                          🤖 La Asesora IA (Nilah) y automatizaciones están disponibles en el plan <span className="font-bold text-violet-500">Glow Pro</span>
-                        </p>
-                      </div>
-
-
                       <div className="mt-auto">
-                        <Link 
-                          to="/auth?plan=free"
-                          className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white font-bold text-base hover:bg-emerald-50 hover:border-emerald-200 dark:hover:bg-emerald-500/10 dark:hover:border-emerald-500/30 hover:scale-[1.02] active:scale-95 transition-all relative z-10"
+                        <a
+                          href="https://wa.me/51926285289?text=Hola!%20Quiero%20activar%20el%20Plan%20Nilah%20Glow%20(%2469%20USD)"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-xl shadow-emerald-500/25 hover:scale-[1.02] active:scale-95 transition-all relative z-10"
                         >
-                          Elegir Free
+                          Activar Nilah Glow
                           <ArrowRight size={20} />
-                        </Link>
+                        </a>
                       </div>
                     </div>
                   </div>
@@ -869,296 +1124,115 @@ const LandingPage: React.FC = () => {
               </ParallaxTiltWrapper>
             </div>
 
-            {/* PLAN GLOW PRO */}
-            <div className="h-full relative">
-              {/* MÁS VENDIDO BADGE (Fuera del overflow y 3D context para visibilidad total) */}
+            {/* PLAN NILAH PRO ($109) */}
+            <div className="h-full relative mt-4 lg:mt-0">
               <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-[10px] font-black px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap z-50 tracking-widest animate-pulse border border-white/20">
-                MÁS VENDIDO — EL ESTÁNDAR PRO
+                MÁS VENDIDO — RETENCIÓN 360°
               </div>
 
               <ParallaxTiltWrapper className="h-full">
                 <div className="neon-border-container relative bg-white dark:bg-[#06040f] rounded-[2rem] p-0.5 shadow-2xl ultra-card-shadow h-full overflow-hidden group">
-                  {/* ANIMATED NEON BORDER */}
                   <div className="neon-border-glow" />
-                
-                <div className="relative z-10 bg-white dark:bg-[#06040f] rounded-[1.95rem] p-6 lg:p-8 flex flex-col h-full">
-                  {/* GLOSS EFFECT OVERLAY */}
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
-                  
-                  <div className="relative z-10 flex flex-col h-full">
-                    {/* PLAN HEADER */}
-                    <div className="flex justify-between items-start mb-5">
-                      <div>
-                        <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Nilah Glow</h3>
-                        <p className="text-[10px] font-bold text-violet-500 uppercase tracking-widest mt-1">Fidelización VIP & Reputación</p>
-                      </div>
-                      <div className="w-10 h-10 rounded-xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
-                        <Rocket size={20} className="text-white" />
-                      </div>
-                    </div>
-                    
-                    {/* Price Display */}
-                    <div className="mb-6">
-                      <div className="flex items-baseline gap-1.5 mb-1">
-                        <span className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tighter">$69</span>
-                        <span className="text-gray-500 font-semibold text-xs">USD/mes</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <p className="text-base font-bold text-violet-600 dark:text-violet-400">~S/ 249<span className="text-xs font-normal">/mes</span></p>
-                      </div>
-                    </div>
 
-                    {/* CORE FEATURES: ULTRA WIDGETS */}
-                    <div className="space-y-3 mb-6">
-                      {/* #1: EL CORAZÓN */}
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-violet-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-violet-600 flex items-center justify-center shrink-0 shadow-lg shadow-violet-500/20 group-hover:scale-105 transition-transform">
-                          <Zap size={20} className="text-white" />
-                        </div>
+                  <div className="relative z-10 bg-white dark:bg-[#06040f] rounded-[1.95rem] p-6 lg:p-8 flex flex-col h-full">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
+
+                    <div className="relative z-10 flex flex-col h-full">
+                      <div className="flex justify-between items-start mb-5">
                         <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Protocolo de Rescate IA</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Recupera clientas inactivas a los 35/60/90 días.</p>
+                          <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Nilah Pro</h3>
+                          <p className="text-[10px] font-bold text-violet-500 uppercase tracking-widest mt-1">Todo Nilah Glow + Operación 360°</p>
+                        </div>
+                        <div className="w-10 h-10 rounded-xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-500/30 shrink-0">
+                          <Rocket size={20} className="text-white" />
                         </div>
                       </div>
 
-                      {/* #2: VENTAS */}
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-amber-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
-                          <Megaphone size={20} className="text-white" />
+                      <div className="mb-6">
+                        <div className="flex items-baseline gap-1.5 mb-1">
+                          <span className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tighter">$109</span>
+                          <span className="text-gray-500 font-semibold text-xs">USD / mes</span>
                         </div>
-                        <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Marketing de Difusión Pro</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Campañas masivas a <span className="whatsapp-highlight">WhatsApp</span> en segundos.</p>
-                        </div>
+                        <p className="text-sm font-bold text-violet-600 dark:text-violet-400">~S/ 390 / mes · Circuito completo</p>
                       </div>
 
-                      {/* #3: DISEÑO */}
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-fuchsia-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-fuchsia-600 flex items-center justify-center shrink-0 shadow-lg shadow-fuchsia-500/20 group-hover:scale-105 transition-transform">
-                          <Camera size={20} className="text-white" />
-                        </div>
-                        <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Social Media Studio IA</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Flyers impactantes creados por Nilah para tus redes.</p>
-                        </div>
-                      </div>
-
-                      {/* #4: NUEVO - RETOQUE */}
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-emerald-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-                          <Clock size={20} className="text-white" />
-                        </div>
-                        <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Auto-Retoque Inteligente</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Nilah avisa cuándo toca volver según el servicio.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* STRATEGIC CTA BUTTON */}
-                    <Link 
-                      to="/auth?plan=pro"
-                      className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-base shadow-xl shadow-violet-500/30 hover:shadow-violet-500/50 hover:scale-[1.02] active:scale-95 transition-all mb-6 relative z-10"
-                    >
-                      Agendar mi Demo Glow Pro
-                      <ArrowRight size={20} />
-                    </Link>
-
-                    {/* CATEGORIZED FULL ECOSYSTEM */}
-                    <div className="mt-auto">
-                      <button 
-                        onClick={() => setShowMoreBenefits(prev => ({ ...prev, pro: !prev.pro }))}
-                        className="flex items-center justify-between w-full text-violet-600 dark:text-violet-400 font-bold text-[13px] py-3.5 border-t border-gray-100 dark:border-white/5 group"
-                      >
-                        <span className="uppercase tracking-widest">Explorar el Ecosistema Pro</span>
-                        <ChevronDown size={18} className={`transition-transform duration-500 ${showMoreBenefits.pro ? 'rotate-180' : ''}`} />
-                      </button>
-
-                      <div className={`overflow-hidden transition-all duration-700 ease-in-out ${showMoreBenefits.pro ? 'max-h-[1000px] opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
-                        <div className="space-y-6 pb-6">
-                          {/* CATEGORY 1 */}
-                          <div>
-                            <p className="text-[11px] font-bold text-amber-600 uppercase tracking-[0.2em] mb-2.5 flex items-center gap-2">
-                              <Target size={14} /> Crecimiento y Escala
-                            </p>
-                            <div className="grid grid-cols-1 gap-2">
-                               { [<>4 Campañas <span className="whatsapp-highlight">WhatsApp</span> / mes</>, 'Asistente de Redacción IA', 'Segmentación de Públicos Pro', 'Medición de Ganancia Real'].map((f, i) => (
-                                <div key={i} className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 leading-snug">
-                                  <CheckCircle2 size={15} className="text-amber-500 shrink-0 mt-0.5" />
-                                  <span>{f}</span>
-                                </div>
-                              ))}
+                      <div className="space-y-2.5 mb-6">
+                        {[
+                          {
+                            icon: <CheckCircle2 size={17} className="text-white" />,
+                            bg: 'bg-emerald-600 shadow-emerald-500/20',
+                            border: 'border-emerald-500/20',
+                            title: 'Todo lo incluido en Nilah Glow',
+                            desc: 'Club Glow VIP, Escudo 1–5⭐, Auditoría de Staff y Cumpleaños VIP en 2 tiempos.'
+                          },
+                          {
+                            icon: <Bell size={17} className="text-white" />,
+                            bg: 'bg-violet-600 shadow-violet-500/20',
+                            border: 'border-violet-500/20',
+                            title: 'Guardián Anti No-Show (24h / 3h + GPS)',
+                            desc: 'Confirmación/reprogramación 24h antes y cuenta regresiva 3h antes con ubicación GPS.'
+                          },
+                          {
+                            icon: <Sparkles size={17} className="text-white" />,
+                            bg: 'bg-fuchsia-600 shadow-fuchsia-500/20',
+                            border: 'border-fuchsia-500/20',
+                            title: 'Guía de Cuidados Post-Cita (24h y Día 7–10)',
+                            desc: 'Blindaje técnico según servicio (alisado, pestañas, uñas). Se adapta si calificó 1–3⭐.'
+                          },
+                          {
+                            icon: <Clock size={17} className="text-white" />,
+                            bg: 'bg-amber-500 shadow-amber-500/20',
+                            border: 'border-amber-500/20',
+                            title: 'Radar de Retoque (18–21d) & Rescate (35–40d)',
+                            desc: 'Invita a retoque técnico y rescata desde sus sellos acumulados, cero spam.'
+                          },
+                          {
+                            icon: <Megaphone size={17} className="text-white" />,
+                            bg: 'bg-cyan-600 shadow-cyan-500/20',
+                            border: 'border-cyan-500/20',
+                            title: 'Micro-Campañas Festivas + Inbox 2.0',
+                            desc: 'Goteo humano 10–14 días antes (5–12/día, tope 25–30/día) + Inbox con Perfil LTV.'
+                          },
+                        ].map((feat, i) => (
+                          <div key={i} className={`flex items-start gap-3 p-3 rounded-xl glass-widget border ${feat.border} shadow-sm`}>
+                            <div className={`w-8 h-8 rounded-lg ${feat.bg} shadow-lg flex items-center justify-center shrink-0 mt-0.5`}>
+                              {feat.icon}
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-gray-900 dark:text-white leading-tight">{feat.title}</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 leading-snug mt-0.5">{feat.desc}</p>
                             </div>
                           </div>
+                        ))}
+                      </div>
 
-                          {/* CATEGORY 2 */}
-                          <div>
-                            <p className="text-[11px] font-bold text-violet-600 uppercase tracking-[0.2em] mb-2.5 flex items-center gap-2">
-                              <Settings size={14} /> Operativa Inteligente
-                            </p>
-                            <div className="grid grid-cols-1 gap-2">
-                              {['Tablero de Métricas en Vivo', 'Tu Agenda Priorizada IA', 'Cierre de Caja Automático', 'Manual y Control de Stock'].map((f, i) => (
-                                <div key={i} className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 leading-snug">
-                                  <CheckCircle2 size={15} className="text-violet-500 shrink-0 mt-0.5" />
-                                  <span>{f}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* CATEGORY 3 */}
-                          <div>
-                            <p className="text-[11px] font-bold text-emerald-600 uppercase tracking-[0.2em] mb-2.5 flex items-center gap-2">
-                              <Heart size={14} /> Fidelidad Premium
-                            </p>
-                            <div className="grid grid-cols-1 gap-2">
-                              {['Encuestas de Satisfacción', 'Puntajes de Fidelidad', 'Editor de Fotos Studio', 'Ranking de Personal'].map((f, i) => (
-                                <div key={i} className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 leading-snug">
-                                  <CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />
-                                  <span>{f}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
+                      <div className="mt-auto">
+                        <a
+                          href="https://wa.me/51926285289?text=Hola!%20Quiero%20activar%20el%20Plan%20Nilah%20Pro%20(%24109%20USD)"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-base shadow-xl shadow-violet-500/30 hover:shadow-violet-500/50 hover:scale-[1.02] active:scale-95 transition-all relative z-10"
+                        >
+                          Activar Nilah Pro
+                          <ArrowRight size={20} />
+                        </a>
                       </div>
                     </div>
                   </div>
                 </div>
-                </div>
               </ParallaxTiltWrapper>
             </div>
 
-            {/* PLAN GLOW ELITE */}
-            <div className="h-full relative">
-              <ParallaxTiltWrapper className="h-full">
-                <div className="neon-border-container relative bg-white dark:bg-[#040b0f] rounded-[2rem] p-0.5 shadow-2xl ultra-card-shadow-cyan h-full overflow-hidden group hover:shadow-cyan-500/30 transition-shadow">
-                  <div className="neon-border-glow-cyan" />
-                
-                <div className="relative z-10 bg-white dark:bg-[#040b0f] rounded-[1.95rem] p-6 xl:p-8 flex flex-col h-full">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-                  
-                  <div className="relative z-10 flex flex-col h-full">
-                    <div className="flex justify-between items-start mb-5">
-                      <div>
-                        <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Nilah Pro</h3>
-                        <p className="text-[10px] font-bold text-cyan-500 uppercase tracking-widest mt-1">Todo Glow + Agenda Llena 360°</p>
-                      </div>
-                      <div className="w-10 h-10 rounded-xl bg-cyan-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
-                        <Sparkles size={20} className="text-white" />
-                      </div>
-                    </div>
-                    
-                    <div className="mb-6">
-                      <div className="flex items-baseline gap-1.5 mb-1">
-                        <span className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tighter">$109</span>
-                        <span className="text-gray-500 font-semibold text-xs">USD/mes</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <p className="text-base font-bold text-cyan-600 dark:text-cyan-400">~S/ 390<span className="text-xs font-normal">/mes</span></p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3 mb-6">
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-cyan-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-cyan-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
-                          <Bot size={20} className="text-white" />
-                        </div>
-                        <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Nilah Lumina</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Briefing y alertas VIP.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-blue-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
-                          <MessageCircle size={20} className="text-white" />
-                        </div>
-                        <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Inbox 2.0 Premium</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Carpetas, Perfil 360°, Whisper.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-teal-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-teal-600 flex items-center justify-center shrink-0 shadow-lg shadow-teal-500/20 group-hover:scale-105 transition-transform">
-                          <Settings size={20} className="text-white" />
-                        </div>
-                        <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Nómina Automática</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Comisiones y reportes reales.</p>
-                        </div>
-                      </div>
-
-                      <div className="flex gap-4 p-3.5 rounded-2xl glass-widget border border-fuchsia-500/20 shadow-sm hover:scale-[1.01] transition-all group">
-                        <div className="w-10 h-10 rounded-lg bg-cyan-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
-                          <Camera size={20} className="text-white" />
-                        </div>
-                        <div>
-                          <p className="text-base font-semibold text-gray-900 dark:text-white leading-tight">Estudio Libre Premium</p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-snug mt-1">Visuales IA sin plantillas.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <Link 
-                      to="/auth?plan=elite"
-                      className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold text-base shadow-xl shadow-cyan-500/30 hover:shadow-cyan-500/50 hover:scale-[1.02] active:scale-95 transition-all mb-6 relative z-10"
-                    >
-                      Aplicar a Glow Elite
-                      <ArrowRight size={20} />
-                    </Link>
-
-                    <div className="mt-auto">
-                      <button 
-                        onClick={() => setShowMoreBenefits(prev => ({ ...prev, elite: !prev.elite }))}
-                        className="flex items-center justify-between w-full text-cyan-600 dark:text-cyan-400 font-bold text-[13px] py-3.5 border-t border-gray-100 dark:border-white/5 group"
-                      >
-                        <span className="uppercase tracking-widest">Ver todo lo incluido</span>
-                        <ChevronDown size={18} className={`transition-transform duration-500 ${showMoreBenefits.elite ? 'rotate-180' : ''}`} />
-                      </button>
-
-                      <div className={`overflow-hidden transition-all duration-700 ease-in-out ${showMoreBenefits.elite ? 'max-h-[1000px] opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
-                        <div className="space-y-6 pb-6">
-                          <div>
-                            <div className="grid grid-cols-1 gap-2">
-                              {[
-                                'LTV Impact Analysis: fidelidad sube el ticket', 
-                                'Alerta temprana: clienta VIP en riesgo', 
-                                'NPS con segmentación de promotoras', 
-                                'Alerta de tasa de canje estancada', 
-                                'Bóveda VIP Autónoma (galería asistida)', 
-                                'Soporte Prioritario 1 a 1'
-                              ].map((f, i) => (
-                                <div key={i} className="flex items-start gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 leading-snug">
-                                  <CheckCircle2 size={16} className="text-cyan-500 shrink-0 mt-0.5" />
-                                  <span>{f}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                </div>
-              </ParallaxTiltWrapper>
-            </div>
-            
           </div>
 
           {/* ROI Calculator Nota */}
-          <div className="max-w-3xl mx-auto mb-10 text-center bg-violet-50 dark:bg-violet-500/10 rounded-2xl p-6 border border-violet-100 dark:border-violet-500/20">
-            <h4 className="font-bold text-lg mb-2 text-violet-700 dark:text-violet-300 flex items-center justify-center gap-2">
-              <BarChart3 size={20}/> ¿Cuánto puede dejarte en el primer mes?
+          <div className="max-w-3xl mx-auto mb-10 text-center bg-violet-50 dark:bg-violet-500/10 rounded-2xl p-5 sm:p-6 border border-violet-100 dark:border-violet-500/20">
+            <h4 className="font-bold text-base sm:text-lg mb-2 text-violet-700 dark:text-violet-300 flex items-center justify-center gap-2">
+              <BarChart3 size={20}/> Matemática simple de retorno
             </h4>
             <p className="text-sm md:text-base text-gray-600 dark:text-gray-300 leading-relaxed font-medium">
-              Si tu salón tiene 200 contactos en <span className="whatsapp-highlight">WhatsApp</span> y solo una de las automatizaciones de Nilah reactiva al 10% de ellos, 
-              son <span className="font-bold text-gray-900 dark:text-white">20 citas nuevas ese mes.</span><br/>
-              A $15 USD promedio por cita: <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-1 rounded-md">mínimo $300 USD <span className="text-[10px] opacity-70 ml-1">(S/ 1,140)</span> recuperados.</span><br/>
-              <span className="text-xs opacity-80 mt-1 block italic">Y esto es solo con una campaña — el impacto total con todo el sistema es muy superior.</span><br/>
-              El Plan Pro cuesta <span className="font-bold text-violet-600 dark:text-violet-400">${planPrices.pro} USD</span>. <strong className="text-gray-900 dark:text-white">El primer mes ya está pagado y te queda ganancia encima.</strong>
+              El Plan <span className="font-bold text-emerald-600 dark:text-emerald-400">Nilah Glow cuesta $69 USD</span> y <span className="font-bold text-violet-600 dark:text-violet-400">Nilah Pro $109 USD</span>.{' '}
+              Con que el circuito te rescate <span className="font-bold text-gray-900 dark:text-white">2 clientas al mes</span> (o frene 1 queja antes de que se vaya), <strong className="text-gray-900 dark:text-white">la mensualidad se paga sola.</strong>
             </p>
           </div>
 
@@ -1228,7 +1302,7 @@ const LandingPage: React.FC = () => {
               El precio de lanzamiento está activo ahora. Cuando lleguemos a 20 clientes, la suscripción sube.
             </p>
             <div className="flex justify-center">
-              <a href="https://wa.me/51999999999?text=Hola!%20Quiero%20ser%20de%20los%20primeros%2020%20con%20Nilah%20IA" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white text-violet-600 dark:bg-violet-500 dark:text-white dark:border-violet-400 font-bold px-8 py-4 rounded-full shadow-2xl hover:scale-105 transition-transform">
+              <a href="https://wa.me/51926285289?text=Hola!%20Quiero%20ser%20de%20los%20primeros%2020%20con%20Nilah%20IA" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white text-violet-600 dark:bg-violet-500 dark:text-white dark:border-violet-400 font-bold px-8 py-4 rounded-full shadow-2xl hover:scale-105 transition-transform">
                 <MessageCircle size={20} /> Quiero ser de los primeros 20 →
               </a>
             </div>
@@ -1237,50 +1311,42 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* === SECCIÓN 9 - FAQ === */}
-      <section id="faq" data-animate className="py-24 bg-gray-50 dark:bg-[#0E0E0E]">
+      <section id="faq" data-animate className="py-16 md:py-24 bg-gray-50 dark:bg-[#0E0E0E]">
         <div className={`mx-auto max-w-3xl px-4 ${getAnimationClass('faq')}`}>
-          <h2 className="text-3xl font-bold text-center mb-12 md:text-4xl lg:text-5xl text-gray-900 dark:text-white">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8 md:mb-12 md:text-4xl lg:text-5xl text-gray-900 dark:text-white">
             Preguntas que probablemente ya tienes
           </h2>
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {[
-              { 
-                q: <>¿Me van a bloquear el número de <span className="whatsapp-highlight">WhatsApp</span> por enviar estos mensajes?</>, 
-                a: <>NO. Nilah no hace "spam masivo" a ciegas. El sistema respeta los límites de <span className="whatsapp-highlight">WhatsApp</span>, usa pausas entre envíos y su inteligencia (cooldowns) evita molestar a la misma clienta dos veces. Protegemos tu línea como si fuera nuestro negocio.</> 
-              },
-              { 
-                q: '¿Mis clientas van a notar que es un sistema automático?', 
-                a: 'En el modo On Demand recomendado, Nilah informa y tú cierras la cita — tus clientas sienten que siempre hay una persona al otro lado. Así lo diseñamos a propósito.' 
-              },
-              { 
-                q: '¿Mi equipo sigue atendiendo?', 
-                a: 'Siempre. En el modo On Demand, Nilah prepara el terreno y tu equipo retoma cuando importa. El vínculo con tus clientas se mantiene intacto.' 
+              {
+                q: <>¿Me van a bloquear el número de <span className="whatsapp-highlight">WhatsApp</span> por enviar estos mensajes?</>,
+                a: <>NO. Nilah no hace spam masivo ni dispara a números fríos de más de 45 días. Tiene un kill-switch estricto de 25 a 30 mensajes automáticos diarios como tope y pausas humanas aleatorias de 25 a 55 segundos entre envíos.</>
               },
               {
-                q: '¿Cuándo conviene activar el modo automático?',
-                a: 'Cuando tu salón lleve al menos 2-3 meses con Nilah, tus clientas ya interactúan con naturalidad y tu volumen lo justifica. Lo evaluamos juntos — nunca lo activamos sin que estés lista.'
+                q: '¿Mis clientas tienen que descargar una app o recordar contraseñas?',
+                a: 'Para nada. Su tarjeta de sellos Club Glow vive dentro de su propio WhatsApp mediante un enlace web responsive. Cero descargas, cero fricción.'
               },
-              { 
-                q: '¿Funciona para salones pequeños donde solo soy yo atendiendo?', 
-                a: <>SÍ. Para ti es el Plan Básico (On-Demand). De hecho, es ahí donde más impacto genera porque libera las 2-3 horas que pierdes contestando <span className="whatsapp-highlight">WhatsApp</span> para que puedas atender más citas o descansar.</> 
+              {
+                q: '¿Qué pasa si una clienta califica mal (1 a 3 estrellas)?',
+                a: 'Se activa el Escudo de Reputación: NO se le envía el enlace de Google Maps. Se abre un canal empático privado, llega una alerta en caliente a la dueña para resolverlo en privado y los sellos se difieren 24 horas.'
               },
-              { 
-                q: '¿Necesito saber algo técnico para usar esto?', 
-                a: 'Absolutamente nada. El panel es tan fácil de usar como Instagram. Todo lo técnico — conexiones, configuraciones, integraciones — lo hacemos nosotros al 100% durante el Setup inicial. Tú no tocas nada.' 
+              {
+                q: '¿Regalar premios en Club Glow no afecta mi margen de ganancia?',
+                a: 'No, porque el Wizard Glow calcula tus hitos 4, 8 y 12 para que el costo real en insumos nunca supere el 10%–15% del gasto acumulado de la clienta, además de exigir un ticket mínimo por sello.'
               },
-              { 
-                q: '¿Puedo cancelar cuando quiera?', 
-                a: 'Sí. Sin contratos de permanencia. Pero siendo honestos, nadie cancela después de ver el sistema rescatar dinero perdido el primer mes.' 
+              {
+                q: '¿Puedo contratar solo el módulo de sellos o solo recordatorios?',
+                a: 'No vendemos módulos sueltos. Si pones sellos sin el escudo que frena quejas o sin cumpleaños VIP que las hace volver, se vuelve otro cartón olvidado. Vendemos el circuito completo porque es lo que garantiza retorno.'
               },
-              { 
-                q: '¿El setup es obligatorio?', 
-                a: 'Sí, y con razón. Sin una configuración profesional técnica y de tu catálogo, el sistema no hace magia. Tiene garantía de 7 días 100% libre de riesgo: si no te gusta, te devolvemos el costo del setup.' 
+              {
+                q: '¿Necesito saber algo técnico o tengo permanencia?',
+                a: 'Nada técnico: nosotros conectamos tu WhatsApp, cargamos tu catálogo y activamos todo por ti. Además, no hay contratos de permanencia: puedes cancelar cuando quieras.'
               }
             ].map((item, i) => (
               <div key={i} className="rounded-2xl bg-white dark:bg-[#141414] border border-gray-100 dark:border-white/5 overflow-hidden hover:border-violet-200 dark:hover:border-violet-500/30 transition-all shadow-sm">
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between p-6 text-left font-bold text-gray-800 dark:text-gray-100 text-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  className="w-full flex items-center justify-between p-4 sm:p-6 text-left font-bold text-gray-800 dark:text-gray-100 text-base sm:text-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                 >
                   <span className="pr-4">{item.q}</span>
                   <div className={`shrink-0 h-8 w-8 rounded-full flex items-center justify-center transition-all duration-300 ${openFaq === i ? 'bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 rotate-180' : 'bg-gray-100 dark:bg-white/10 text-gray-400'}`}>
@@ -1288,7 +1354,7 @@ const LandingPage: React.FC = () => {
                   </div>
                 </button>
                 <div className={`overflow-hidden transition-all duration-300 ${openFaq === i ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-                  <div className="px-6 pb-6 pt-2 text-gray-600 dark:text-gray-400 leading-relaxed border-t border-gray-50 dark:border-white/5 mt-2">
+                  <div className="px-4 sm:px-6 pb-5 pt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed border-t border-gray-50 dark:border-white/5 mt-1">
                     {item.a}
                   </div>
                 </div>
@@ -1299,38 +1365,38 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* === SECCIÓN 10 - CTA FINAL === */}
-      <section id="cta-final" className="py-24 bg-gradient-to-br from-gray-900 to-black relative overflow-hidden text-center text-white">
+      <section id="cta-final" className="py-16 md:py-24 bg-gradient-to-br from-gray-900 to-black relative overflow-hidden text-center text-white">
         <MorphingBlob className="top-0 right-0" colors="from-violet-500/20 via-pink-500/10 to-transparent" size="h-[600px] w-[600px]" />
         
         <div className="mx-auto max-w-4xl px-4 relative z-10">
-          <h2 className="text-3xl md:text-5xl font-extrabold mb-6 leading-tight">
-            En este momento hay clientas en tu lista de <span className="whatsapp-highlight">WhatsApp</span> que no han vuelto en meses.
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold mb-6 leading-tight">
+            En este momento hay clientas en tu <span className="whatsapp-highlight">WhatsApp</span> que no han vuelto en semanas.
           </h2>
-          <p className="text-xl md:text-2xl font-medium text-gray-400 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Mañana pueden seguir ahí dormidas. <span className="text-white block mt-2">O puede que Nilah les escriba algo tan bueno que agenden hoy.</span>
+          <p className="text-lg md:text-2xl font-medium text-gray-400 mb-8 max-w-2xl mx-auto leading-relaxed">
+            Mañana pueden seguir ahí dormidas. <span className="text-white block mt-2">O puedes activar el circuito que las hace volver solas.</span>
           </p>
 
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 max-w-lg mx-auto mb-10 backdrop-blur-sm">
-            <p className="text-sm font-medium mb-2 opacity-80 uppercase tracking-widest">Resumen de oferta</p>
-            <ul className="text-left space-y-2 mb-4">
-              <li className="flex items-center justify-center gap-2"><CheckCircle2 size={16} className="text-emerald-500"/> El sistema está listo.</li>
-              <li className="flex items-center justify-center gap-2"><CheckCircle2 size={16} className="text-emerald-500"/> Setup tarda 3-5 días.</li>
-              <li className="flex items-center justify-center gap-2"><CheckCircle2 size={16} className="text-emerald-500"/> Primeros 20 salones: <span className="text-violet-400 font-bold ml-1">Precio de lanzamiento.</span></li>
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-5 sm:p-6 max-w-lg mx-auto mb-8 md:mb-10 backdrop-blur-sm">
+            <p className="text-xs sm:text-sm font-medium mb-3 opacity-80 uppercase tracking-widest">Resumen de lanzamiento</p>
+            <ul className="text-left text-sm sm:text-base space-y-2">
+              <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-emerald-500 shrink-0"/> Activación asistida en 24 horas.</li>
+              <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-emerald-500 shrink-0"/> Sin descargas para tus clientas.</li>
+              <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-emerald-500 shrink-0"/> Desde <span className="text-emerald-400 font-bold">$69 USD/mes</span> (se paga con 2 clientas).</li>
             </ul>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              to="/auth?plan=free"
-              className="w-full sm:w-auto rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-10 py-5 text-lg font-bold text-white shadow-xl shadow-violet-500/30 flex items-center justify-center gap-2 transition-all hover:scale-105 hover:shadow-violet-500/50 active:scale-95"
+            <button
+              onClick={() => scrollToSection('precios')}
+              className="w-full sm:w-auto rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-bold text-white shadow-xl shadow-violet-500/30 flex items-center justify-center gap-2 transition-all hover:scale-105 hover:shadow-violet-500/50 active:scale-95 cursor-pointer"
             >
-              <Sparkles size={24} /> Empezar gratis ahora →
-            </Link>
+              <Sparkles size={22} /> Ver Planes Glow & Pro →
+            </button>
             <a
-              href="https://wa.me/51999999999?text=Hola!%20Quiero%20una%20demo%20de%20Nilah"
+              href="https://wa.me/51926285289?text=Hola!%20Quiero%20una%20demo%20de%20Nilah%20IA"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto rounded-full bg-white/10 border-2 border-white/20 hover:border-white/50 px-10 py-5 text-lg font-semibold hover:bg-white/20 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto rounded-full bg-white/10 border-2 border-white/20 hover:border-white/50 px-8 sm:px-10 py-4 sm:py-5 text-base sm:text-lg font-semibold hover:bg-white/20 transition-all flex items-center justify-center gap-2"
             >
               <MessageCircle size={20} /> Hablar con asesor
             </a>
