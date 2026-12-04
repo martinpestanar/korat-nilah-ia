@@ -552,7 +552,7 @@ export default function ClubGlow() {
   }, [clientes, premiosPendientes]);
 
   return (
-    <div className="w-full min-h-full text-gray-900 dark:text-white p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-8 animate-page-enter pb-32 sm:pb-8">
+    <div className="w-full min-h-full text-gray-900 dark:text-white p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-8 animate-page-enter pb-44 sm:pb-10">
       {/* ── HEADER COMPACTO (APP-FIRST) ── */}
       <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl glow-card-mesh-light dark:glow-card-mesh p-3.5 sm:p-5 border border-amber-200/60 dark:border-[#e5b855]/30 shadow-sm">
         <div className="relative z-10 flex items-center justify-between gap-3">
@@ -2238,6 +2238,8 @@ export default function ClubGlow() {
           </div>
         )}
       </AnimatePresence>
+      {/* Espaciador inferior móvil para evitar superposición con BottomNavBar */}
+      <div className="h-16 sm:hidden shrink-0" aria-hidden="true" />
     </div>
   );
 }
