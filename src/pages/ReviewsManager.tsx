@@ -4,7 +4,7 @@ import {
   Star, QrCode, Gift, Settings, CheckCircle2, Copy, ExternalLink,
   Printer, Plus, Edit2, Trash2, Search, Check, AlertCircle, Clock,
   Sparkles, Tag, Smartphone, ShieldCheck, Heart, Award, ArrowUpRight,
-  RefreshCw, Lock
+  RefreshCw, Lock, Download, Maximize2, X
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../context/AuthContext';
@@ -14,7 +14,8 @@ import {
 } from '../types/resenas';
 import {
   getResenasConfig, saveResenasConfig, getPremios, savePremio,
-  deletePremio, getCupones, canjearCupon, CATEGORIAS_PREDEFINIDAS
+  deletePremio, getCupones, canjearCupon, CATEGORIAS_PREDEFINIDAS,
+  buildCategoriasDisponibles
 } from '../services/resenasService';
 
 type ActiveTab = 'flyer' | 'premios' | 'cupones' | 'ajustes';
@@ -50,10 +51,17 @@ export const ReviewsManager: React.FC = () => {
   const [showLogoOnFlyer, setShowLogoOnFlyer] = useState(true);
   const flyerRef = useRef<HTMLDivElement>(null);
 
+  // Modal QR Móvil (para mostrar al instante desde el celular al terminar una cita)
+  const [showMobileQrModal, setShowMobileQrModal] = useState(false);
+  const [qrMode, setQrMode] = useState<'premio' | 'directo'>('premio');
+  const mobileQrWrapRef = useRef<HTMLDivElement>(null);
+
   // Premios State
   const [premios, setPremios] = useState<ResenaPremio[]>([]);
   const [editingPremio, setEditingPremio] = useState<Partial<ResenaPremio> | null>(null);
   const [showPremioModal, setShowPremioModal] = useState(false);
+  const [isCustomCategoria, setIsCustomCategoria] = useState(false);
+  const [customCategoriaInput, setCustomCategoriaInput] = useState('');
 
   // Cupones State
   const [cupones, setCupones] = useState<ResenaCupon[]>([]);
@@ -150,18 +158,58 @@ export const ReviewsManager: React.FC = () => {
     window.print();
   };
 
+  const activeQrUrl = qrMode === 'directo' && googleUrl ? googleUrl : publicReviewUrl;
+
+  // Descargar QR como imagen PNG para compartir o guardar en galería
+  const handleDownloadQrPng = () => {
+    const svg = mobileQrWrapRef.current?.querySelector('svg') || flyerRef.current?.querySelector('svg');
+    if (!svg) return;
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+
+    img.onload = () => {
+      const size = 900;
+      const padding = 80;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, padding, padding, size - padding * 2, size - padding * 2);
+        const pngUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = pngUrl;
+        link.download = `qr-resenas-${salonSlug}.png`;
+        link.click();
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+
   // Guardar Premio (Crear o Editar)
   const handleSavePremioSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPremio || !editingPremio.titulo_premio || !businessId) return;
+    const finalCategoria = isCustomCategoria
+      ? customCategoriaInput.trim()
+      : (editingPremio.categoria || 'General');
+    if (!finalCategoria) return;
 
     setSaving(true);
     try {
-      await savePremio(businessId, editingPremio);
+      await savePremio(businessId, { ...editingPremio, categoria: finalCategoria });
       const updated = await getPremios(businessId);
       setPremios(updated);
       setShowPremioModal(false);
       setEditingPremio(null);
+      setIsCustomCategoria(false);
+      setCustomCategoriaInput('');
     } catch (err) {
       console.error('Error guardando premio:', err);
     } finally {
@@ -316,8 +364,15 @@ export const ReviewsManager: React.FC = () => {
           </p>
         </div>
 
-        {/* Botón Acción Rápida: Copiar Enlace Público */}
-        <div className="flex items-center gap-2.5">
+        {/* Botón Acción Rápida: Mostrar QR en Celular / Copiar Enlace / Probar PWA */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => setShowMobileQrModal(true)}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-bold hover:opacity-95 transition-opacity shadow-md"
+          >
+            <Maximize2 size={16} />
+            <span>Mostrar QR en Celular</span>
+          </button>
           <button
             onClick={handleCopyLink}
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/10 transition-colors shadow-sm"
@@ -561,8 +616,8 @@ export const ReviewsManager: React.FC = () => {
                 </div>
               )}
 
-              {/* Botón Imprimir */}
-              <div className="pt-2">
+              {/* Botón Imprimir y Descargar PNG */}
+              <div className="pt-2 space-y-2.5">
                 <button
                   onClick={handlePrintFlyer}
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-gray-900 text-white dark:bg-white dark:text-gray-900 font-bold text-sm shadow-lg hover:opacity-95 transition-opacity"
@@ -570,8 +625,16 @@ export const ReviewsManager: React.FC = () => {
                   <Printer size={18} />
                   <span>Imprimir / Guardar en PDF</span>
                 </button>
-                <p className="text-[11px] text-center text-gray-400 mt-2">
-                  💡 Imprímelo en papel satinado o couché y colócalo en un portarretratos de acrílico en recepción.
+                <button
+                  type="button"
+                  onClick={handleDownloadQrPng}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 font-bold text-sm hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
+                >
+                  <Download size={16} />
+                  <span>Descargar QR en PNG</span>
+                </button>
+                <p className="text-[11px] text-center text-gray-400 mt-1">
+                  💡 Imprímelo en papel satinado o muéstralo directo desde tu celular al terminar la cita.
                 </p>
               </div>
             </div>
@@ -1070,16 +1133,38 @@ export const ReviewsManager: React.FC = () => {
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 mb-1">Categoría del Servicio</label>
                   <select
-                    value={editingPremio.categoria || 'Uñas'}
-                    onChange={(e) => setEditingPremio({ ...editingPremio, categoria: e.target.value })}
+                    value={isCustomCategoria ? '__CUSTOM__' : (editingPremio.categoria || 'Uñas')}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '__CUSTOM__') {
+                        setIsCustomCategoria(true);
+                        setCustomCategoriaInput('');
+                      } else {
+                        setIsCustomCategoria(false);
+                        setEditingPremio({ ...editingPremio, categoria: val });
+                      }
+                    }}
                     className="w-full px-3 py-2 text-sm rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-rose-500"
                   >
-                    {CATEGORIAS_PREDEFINIDAS.map((c) => (
+                    {buildCategoriasDisponibles(premios).map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.emoji} {c.label}
                       </option>
                     ))}
+                    <option value="__CUSTOM__">➕ Crear categoría personalizada (solo Reseñas)...</option>
                   </select>
+
+                  {isCustomCategoria && (
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      placeholder="Ej: Pedicure Spa, Alisado, Balayage..."
+                      value={customCategoriaInput}
+                      onChange={(e) => setCustomCategoriaInput(e.target.value)}
+                      className="mt-2 w-full px-3 py-2 text-sm rounded-xl bg-rose-50/60 dark:bg-white/5 border border-rose-300 dark:border-rose-500/40 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    />
+                  )}
                 </div>
 
                 {/* Título Premio */}
@@ -1156,6 +1241,114 @@ export const ReviewsManager: React.FC = () => {
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ── MODAL QR PANTALLA COMPLETA PARA MOSTRAR EN CELULAR ── */}
+      <AnimatePresence>
+        {showMobileQrModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              className="w-full max-w-sm rounded-[32px] bg-white text-gray-900 p-6 shadow-2xl relative flex flex-col items-center text-center space-y-4"
+            >
+              <button
+                type="button"
+                onClick={() => setShowMobileQrModal(false)}
+                className="absolute top-4 right-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors"
+                aria-label="Cerrar QR"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="space-y-1.5 pt-1 flex flex-col items-center">
+                {salonLogo && (
+                  <img
+                    src={salonLogo}
+                    alt={salonNombre}
+                    className="w-14 h-14 rounded-2xl object-contain bg-white shadow-sm border border-gray-100 p-0.5"
+                  />
+                )}
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-extrabold uppercase tracking-wider">
+                  <Star size={12} className="fill-amber-500 text-amber-500" />
+                  Reseña en Google
+                </div>
+                <h3 className="text-lg font-black text-gray-900 leading-tight">{salonNombre}</h3>
+                <p className="text-xs text-gray-500">
+                  {qrMode === 'directo'
+                    ? 'Escanea para ir directo a dejar tu reseña en Google Maps'
+                    : 'Escanea, califícanos en Google y llévate un beneficio'}
+                </p>
+              </div>
+
+              {googleUrl && (
+                <div className="w-full grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-gray-100 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setQrMode('premio')}
+                    className={`py-2 rounded-xl transition-all ${
+                      qrMode === 'premio'
+                        ? 'bg-white text-rose-600 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                  >
+                    🎁 Con Premio
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQrMode('directo')}
+                    className={`py-2 rounded-xl transition-all ${
+                      qrMode === 'directo'
+                        ? 'bg-white text-blue-600 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                  >
+                    ⭐ Directo Google
+                  </button>
+                </div>
+              )}
+
+              <div
+                ref={mobileQrWrapRef}
+                className="p-4 rounded-3xl bg-white border-2 border-gray-100 shadow-inner inline-flex flex-col items-center"
+              >
+                <QRCodeSVG
+                  value={activeQrUrl}
+                  size={230}
+                  level="H"
+                  includeMargin={true}
+                />
+                <span className="text-[10px] font-extrabold tracking-widest uppercase text-gray-400 mt-1">
+                  ESCANEA CON TU CÁMARA
+                </span>
+              </div>
+
+              <div className="w-full flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleDownloadQrPng}
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-gray-900 text-white font-bold text-xs hover:opacity-95 transition-opacity"
+                >
+                  <Download size={15} />
+                  <span>Guardar PNG</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(activeQrUrl);
+                    setCopiedLink(true);
+                    setTimeout(() => setCopiedLink(false), 2000);
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs transition-colors"
+                >
+                  {copiedLink ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+                  <span>{copiedLink ? 'Copiado' : 'Copiar'}</span>
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

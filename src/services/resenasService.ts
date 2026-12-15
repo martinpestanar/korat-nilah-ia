@@ -3,11 +3,33 @@ import { ResenasConfig, ResenaPremio, ResenaCupon, ResenasPublicData } from '../
 
 export const CATEGORIAS_PREDEFINIDAS = [
   { id: 'Uñas', label: 'Uñas & Manicure', emoji: '💅', color: 'from-pink-500 to-rose-500' },
+  { id: 'Pedicure Spa', label: 'Pedicure Spa', emoji: '🦶', color: 'from-rose-400 to-amber-500' },
   { id: 'Cabello', label: 'Cabello & Color', emoji: '💇‍♀️', color: 'from-purple-500 to-indigo-500' },
   { id: 'Pestañas & Cejas', label: 'Pestañas & Cejas', emoji: '👁️', color: 'from-amber-500 to-pink-500' },
   { id: 'Faciales & Spa', label: 'Faciales & Spa', emoji: '💆‍♀️', color: 'from-emerald-500 to-teal-500' },
   { id: 'General', label: 'Cualquier Servicio', emoji: '✨', color: 'from-rose-500 to-amber-500' },
 ];
+
+export function buildCategoriasDisponibles(premios: ResenaPremio[] = []) {
+  const baseSinGeneral = CATEGORIAS_PREDEFINIDAS.filter((c) => c.id !== 'General');
+  const generalCat = CATEGORIAS_PREDEFINIDAS.find((c) => c.id === 'General')!;
+  const knownIds = new Set(CATEGORIAS_PREDEFINIDAS.map((c) => c.id.toLowerCase()));
+
+  const customCats = Array.from(
+    new Set(
+      premios
+        .map((p) => (p.categoria || '').trim())
+        .filter((cat) => cat && !knownIds.has(cat.toLowerCase()))
+    )
+  ).map((cat) => ({
+    id: cat,
+    label: cat,
+    emoji: '🌸',
+    color: 'from-pink-500 to-amber-500',
+  }));
+
+  return [...baseSinGeneral, ...customCats, generalCat];
+}
 
 export const PREMIOS_SEMBRADOR = [
   {
@@ -403,8 +425,8 @@ export async function fetchPublicSalonData(slugOrId: string): Promise<ResenasPub
       nombre: biz.nombre || 'Mi Salón',
       slug: biz.slug || slugOrId,
       logo_url: logoUrl,
-      direccion: biz.direccion || '',
-      telefono: biz.telefono || '',
+      direccion: biz.ubicacion || biz.direccion || '',
+      telefono: biz.telefono_recepcionista || biz.telefono || '',
       marca_identidad: biz.marca_identidad || null,
     },
     config,

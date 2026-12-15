@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
-  fetchPublicSalonData, emitirCuponPublico, CATEGORIAS_PREDEFINIDAS
+  fetchPublicSalonData, emitirCuponPublico, buildCategoriasDisponibles
 } from '../services/resenasService';
 import { ResenasPublicData, ResenaPremio, ResenaCupon } from '../types/resenas';
 
@@ -343,11 +343,11 @@ export const PublicReviewFlow: React.FC = () => {
               style={{ background: theme.gradient }}
             >
               {logoUrl ? (
-                <div className="w-full h-full rounded-full bg-white p-1 overflow-hidden border-2 border-white flex items-center justify-center">
+                <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
                   <img
                     src={logoUrl}
                     alt={nombreSalon}
-                    className="w-full h-full object-contain rounded-full"
+                    className="w-full h-full object-cover rounded-full"
                   />
                 </div>
               ) : (
@@ -451,7 +451,7 @@ export const PublicReviewFlow: React.FC = () => {
 
                 {/* LISTA BENTO DE CATEGORÍAS TÁCTILES */}
                 <div className="grid grid-cols-1 gap-2 w-full">
-                  {CATEGORIAS_PREDEFINIDAS.map((cat, idx) => (
+                  {buildCategoriasDisponibles(salonData.premios).map((cat) => (
                     <motion.button
                       key={cat.id}
                       whileTap={{ scale: 0.98 }}
