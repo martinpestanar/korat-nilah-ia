@@ -162,7 +162,9 @@ export const ReviewsManager: React.FC = () => {
 
   // Descargar QR como imagen PNG para compartir o guardar en galería
   const handleDownloadQrPng = () => {
-    const svg = mobileQrWrapRef.current?.querySelector('svg') || flyerRef.current?.querySelector('svg');
+    const svg =
+      mobileQrWrapRef.current?.querySelector('svg') ||
+      flyerRef.current?.querySelector('[data-qr-svg="true"] svg');
     if (!svg) return;
 
     const svgData = new XMLSerializer().serializeToString(svg);
@@ -688,7 +690,7 @@ export const ReviewsManager: React.FC = () => {
                   </div>
 
                   {/* QR Container Centrado para Sticker */}
-                  <div className="p-3 rounded-2xl bg-white shadow-lg border-2 border-white inline-flex flex-col items-center my-1">
+                  <div data-qr-svg="true" className="p-3 rounded-2xl bg-white shadow-lg border-2 border-white inline-flex flex-col items-center my-1">
                     <QRCodeSVG
                       value={publicReviewUrl}
                       size={135}
@@ -730,7 +732,7 @@ export const ReviewsManager: React.FC = () => {
                   </div>
 
                   {/* QR Container */}
-                  <div className="my-5 p-4 rounded-3xl bg-white shadow-xl border-4 border-white inline-block">
+                  <div data-qr-svg="true" className="my-5 p-4 rounded-3xl bg-white shadow-xl border-4 border-white inline-block">
                     <QRCodeSVG
                       value={publicReviewUrl}
                       size={flyerFormat === 'a6' ? 150 : 190}
@@ -1314,6 +1316,7 @@ export const ReviewsManager: React.FC = () => {
 
               <div
                 ref={mobileQrWrapRef}
+                data-qr-svg="true"
                 className="p-4 rounded-3xl bg-white border-2 border-gray-100 shadow-inner inline-flex flex-col items-center"
               >
                 <QRCodeSVG
