@@ -209,8 +209,13 @@ const CalendarPage: React.FC = () => {
   const [showAdelantoField, setShowAdelantoField] = useState(false);
   const [showNotesField, setShowNotesField] = useState(false);
   const [showOrigenField, setShowOrigenField] = useState(false);
-  const [isUnlockingCapacity, setIsUnlockingCapacity] = useState(false);
+  const [allowSingleOverbook, setAllowSingleOverbook] = useState(false);
   const [isAlreadyAttended, setIsAlreadyAttended] = useState(false);
+
+  // Resetear sobrecupo puntual si cambia horario, especialista o se cierra/abre el modal
+  useEffect(() => {
+    setAllowSingleOverbook(false);
+  }, [newDate, newTime, formStaffId, isNewApptModalOpen]);
   const [pastResolutionStatus, setPastResolutionStatus] = useState<'Completada' | 'No-Show' | 'Cancelada' | 'Pendiente'>('Completada');
 
   // Quick Finish Confirmation State (Smart Completion Modal)
@@ -1529,6 +1534,7 @@ const CalendarPage: React.FC = () => {
           adelantoTotal: Number(formAdelanto) || 0,
           estado:      finalEstado,
           esSimultaneo: effectiveSimultaneous,
+          permitirSobrecupo: allowSingleOverbook,
         });
       } else {
         // Caso híbrido: hay servicios en paralelo entre distintas especialistas, pero una misma especialista tiene 2+ servicios encadenados
@@ -1556,6 +1562,7 @@ const CalendarPage: React.FC = () => {
             adelantoTotal: wIdx === 0 ? (Number(formAdelanto) || 0) : 0,
             estado:      finalEstado,
             esSimultaneo: waveServices.length > 1,
+            permitirSobrecupo: allowSingleOverbook,
           });
           if (waveRes?.ids && Array.isArray(waveRes.ids)) {
             combinedIds.push(...waveRes.ids.map((item: any) => ({ ...item, _offsetMin: offMin })));
@@ -1590,6 +1597,7 @@ const CalendarPage: React.FC = () => {
             adelantoTotal: 0,
             estado:      finalEstado,
             esSimultaneo: effectiveSimultaneous,
+            permitirSobrecupo: allowSingleOverbook,
           });
           addedCitasCount += (duoResult.citas_creadas || 1);
         } catch (duoErr: any) {
@@ -1688,6 +1696,7 @@ const CalendarPage: React.FC = () => {
         setNewDate(''); setNewTime(''); setFormClient(''); setClientSearch('');
         setIsDuoBooking(false); setDuoClient(''); setDuoClientSearch(''); setDuoSelectedServices([]);
         setIsSimultaneousServices(false);
+        setAllowSingleOverbook(false);
         setSelectedServices([]); setVariablePriceInput(''); setVariablePricePendingSvc(null);
         setFormNotes(''); setFormStaffId(''); setFormCategoria('');
         setFormOrigenCita('organico'); setFormAdelanto('');
@@ -1706,7 +1715,7 @@ const CalendarPage: React.FC = () => {
       } else if (msg.includes('STAFF_UNAVAILABLE')) {
         displayError = 'La especialista tiene un permiso o ausencia registrada para ese horario. Por favor elige otro horario.';
       } else if (msg.includes('STAFF_CONFLICT') || msg.includes('ya tiene una cita') || msg.includes('capacidad máxima')) {
-        displayError = 'La especialista ya alcanzó su capacidad máxima de citas simultáneas para ese horario. Por favor elige otro horario u otra especialista.';
+        displayError = 'La especialista ya tiene cita en este horario. Puedes elegir otro horario o tocar "Agendar igual (solo esta cita)" para atender en paralelo sin cambiar tu disponibilidad online.';
       } else if (msg.includes('EXCEEDS_CLOSING_TIME')) {
         displayError = 'El tiempo total de los servicios excede el horario de cierre del negocio. Por favor elige un horario más temprano.';
       } else if (msg.includes('OUTSIDE_BUSINESS_HOURS')) {
@@ -4235,82 +4244,113 @@ const CalendarPage: React.FC = () => {
 
                     {/* ── ALERTA PROACTIVA CON SOLUCIÓN 1-TAP: CRUCE DE HORARIO / CAPACIDAD ─────────── */}
                     {overlappingAppointmentsForSelectedStaff.length > 0 && (() => {
-                      const conflictStaffId = (overlappingAppointmentsForSelectedStaff[0] as any)?.staff_id || parseInt(formStaffId);
+                      const conflictStaffIds = Array.from(new Set(
+                        overlappingAppointmentsForSelectedStaff
+                          .map(a => Number((a as any)?.staff_id))
+                          .filter(Boolean)
+                      ));
+                      const conflictStaffId = conflictStaffIds[0] || parseInt(formStaffId);
                       const selStaff = staffList.find(s => s.id === conflictStaffId) ||
                         staffList.find(s => s.id === parseInt(formStaffId));
                       const maxConcurrent = selStaff?.max_concurrent_appointments || 1;
-                      const hasCapacity = overlappingAppointmentsForSelectedStaff.length < maxConcurrent;
+                      const allConflictsHaveCapacity = conflictStaffIds.length > 0
+                        ? conflictStaffIds.every(sId => {
+                            const st = staffList.find(s => s.id === sId);
+                            const cap = st?.max_concurrent_appointments || 1;
+                            const count = overlappingAppointmentsForSelectedStaff.filter(a => Number((a as any)?.staff_id) === sId).length;
+                            return count < cap;
+                          })
+                        : overlappingAppointmentsForSelectedStaff.length < maxConcurrent;
+                      const hasCapacity = allConflictsHaveCapacity;
+                      const isOverbookAuthorized = !hasCapacity && allowSingleOverbook;
                       const staffFirstName = selStaff?.nombre?.split(' ')[0] || 'La especialista';
 
                       return (
                         <div className={`p-3.5 rounded-2xl border-2 transition-all space-y-2.5 ${
-                          hasCapacity
+                          hasCapacity || isOverbookAuthorized
                             ? 'bg-indigo-50/90 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800/50 text-indigo-900 dark:text-indigo-200'
                             : 'bg-amber-50/95 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700/70 text-amber-950 dark:text-amber-100'
                         }`}>
                           <div className="flex items-start gap-2.5">
                             <span className="text-lg leading-none shrink-0 mt-0.5">
-                              {hasCapacity ? '⚡' : '⚠️'}
+                              {hasCapacity || isOverbookAuthorized ? '⚡' : '⚠️'}
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <h4 className="text-xs font-black leading-tight">
                                   {hasCapacity
                                     ? `Atención simultánea con ${staffFirstName}`
-                                    : `${staffFirstName} está ocupada en este horario`}
+                                    : isOverbookAuthorized
+                                      ? `Sobrecupo autorizado solo para esta cita`
+                                      : `${staffFirstName} ya tiene cita en este horario`}
                                 </h4>
                                 <span className={`px-2 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                                  hasCapacity
+                                  hasCapacity || isOverbookAuthorized
                                     ? 'bg-indigo-600 text-white shadow-xs'
                                     : 'bg-amber-600 text-white shadow-xs'
                                 }`}>
-                                  {hasCapacity ? `Cupo ${overlappingAppointmentsForSelectedStaff.length + 1}/${maxConcurrent}` : 'Ocupada'}
+                                  {hasCapacity
+                                    ? `Cupo ${overlappingAppointmentsForSelectedStaff.length + 1}/${maxConcurrent}`
+                                    : isOverbookAuthorized
+                                      ? 'Solo esta cita'
+                                      : 'Ocupada'}
                                 </span>
                               </div>
                               <p className="text-[11px] opacity-90 mt-1 leading-snug">
-                                Atiende a <strong>{overlappingAppointmentsForSelectedStaff.map(a => a.nombre_cliente).join(', ')}</strong>
-                                {nextFreeTimeForConflict ? ` hasta las ${nextFreeTimeForConflict.label}.` : ' en ese bloque.'}
+                                {isOverbookAuthorized ? (
+                                  <>
+                                    Se agendará en paralelo con <strong>{overlappingAppointmentsForSelectedStaff.map(a => a.nombre_cliente).join(', ')}</strong>. Tu portal público y bot seguirán protegidos con el límite habitual.
+                                  </>
+                                ) : (
+                                  <>
+                                    Atiende a <strong>{overlappingAppointmentsForSelectedStaff.map(a => a.nombre_cliente).join(', ')}</strong>
+                                    {nextFreeTimeForConflict ? ` hasta las ${nextFreeTimeForConflict.label}.` : ' en ese bloque.'}
+                                  </>
+                                )}
                               </p>
                             </div>
+                            {isOverbookAuthorized && (
+                              <button
+                                type="button"
+                                onClick={() => setAllowSingleOverbook(false)}
+                                className="shrink-0 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 underline hover:opacity-80"
+                              >
+                                Deshacer
+                              </button>
+                            )}
                           </div>
 
                           {/* Botones de Solución en 1 Toque cuando hay conflicto */}
-                          {!hasCapacity && (
-                            <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                              {nextFreeTimeForConflict && (
+                          {!hasCapacity && !isOverbookAuthorized && (
+                            <div className="space-y-1.5 pt-1">
+                              <div className="flex flex-col sm:flex-row gap-2">
+                                {nextFreeTimeForConflict && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setNewTime(nextFreeTimeForConflict.hhmm);
+                                      setAllowSingleOverbook(false);
+                                      setFormError(null);
+                                    }}
+                                    className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition-all"
+                                  >
+                                    <span>Pasar a las {nextFreeTimeForConflict.label}</span>
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    setNewTime(nextFreeTimeForConflict.hhmm);
+                                    setAllowSingleOverbook(true);
                                     setFormError(null);
                                   }}
-                                  className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition-all"
+                                  className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition-all"
                                 >
-                                  <span>⚡ Pasar a las {nextFreeTimeForConflict.label}</span>
+                                  <span>⚡ Agendar igual (solo esta cita)</span>
                                 </button>
-                              )}
-                              {selStaff && (
-                                <button
-                                  type="button"
-                                  disabled={isUnlockingCapacity}
-                                  onClick={async () => {
-                                    try {
-                                      setIsUnlockingCapacity(true);
-                                      const nextCap = Math.max(2, overlappingAppointmentsForSelectedStaff.length + 1);
-                                      await equipo.update(selStaff.id, { max_concurrent_appointments: nextCap });
-                                      setStaffList(prev => prev.map(st => st.id === selStaff.id ? { ...st, max_concurrent_appointments: nextCap } : st));
-                                      setFormError(null);
-                                    } catch (err) {
-                                      console.error('Error ampliando capacidad:', err);
-                                    } finally {
-                                      setIsUnlockingCapacity(false);
-                                    }
-                                  }}
-                                  className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white dark:bg-dark-card hover:bg-amber-100/60 border border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-[11px] font-bold active:scale-95 transition-all"
-                                >
-                                  <span>{isUnlockingCapacity ? 'Habilitando...' : `🔓 Permitir sobrecupo a ${staffFirstName}`}</span>
-                                </button>
-                              )}
+                              </div>
+                              <p className="text-[10px] text-amber-800/85 dark:text-amber-200/80 text-center">
+                                No cambia la disponibilidad de tu link público ni de WhatsApp.
+                              </p>
                             </div>
                           )}
                         </div>
