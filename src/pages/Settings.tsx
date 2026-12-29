@@ -1178,6 +1178,14 @@ const SettingsPage: React.FC = () => {
               if (!dataMap['confirmacion_link_ubicacion'] && confCita.link_ubicacion) dataMap['confirmacion_link_ubicacion'] = String(confCita.link_ubicacion);
               if (!dataMap['confirmacion_minutos_tolerancia'] && confCita.minutos_tolerancia != null) dataMap['confirmacion_minutos_tolerancia'] = String(confCita.minutos_tolerancia);
               if (!dataMap['confirmacion_mostrar_especialista']) dataMap['confirmacion_mostrar_especialista'] = String(Boolean(confCita.mostrar_especialista));
+              if (!dataMap['confirmacion_enviar_ubicacion_nativa']) dataMap['confirmacion_enviar_ubicacion_nativa'] = String(Boolean(confCita.enviar_ubicacion_nativa));
+              if (!dataMap['confirmacion_latitud'] && confCita.latitud != null) dataMap['confirmacion_latitud'] = String(confCita.latitud);
+              if (!dataMap['confirmacion_longitud'] && confCita.longitud != null) dataMap['confirmacion_longitud'] = String(confCita.longitud);
+              if (!dataMap['confirmacion_direccion_mapa'] && confCita.direccion_mapa) dataMap['confirmacion_direccion_mapa'] = String(confCita.direccion_mapa);
+            }
+            const recCfg = (negData.bot_config as Record<string, any> | null)?.recordatorios;
+            if (recCfg && typeof recCfg === 'object') {
+              if (!dataMap['recordatorios_usar_encuesta_24h']) dataMap['recordatorios_usar_encuesta_24h'] = String(Boolean(recCfg.usar_encuesta_24h));
             }
           }
         } catch (negErr) {
@@ -1371,7 +1379,17 @@ const SettingsPage: React.FC = () => {
           if (clave === 'limite_diario_imagen') updateObj.limite_diario_imagen = parseInt(valorAGuardar, 10) || 50;
           await supabase.from('negocios').update(updateObj).eq('id', user.business_id);
         }
-      } else if (['confirmacion_cita_activa', 'confirmacion_link_ubicacion', 'confirmacion_minutos_tolerancia', 'confirmacion_mostrar_especialista'].includes(clave)) {
+      } else if ([
+        'confirmacion_cita_activa',
+        'confirmacion_link_ubicacion',
+        'confirmacion_minutos_tolerancia',
+        'confirmacion_mostrar_especialista',
+        'confirmacion_enviar_ubicacion_nativa',
+        'confirmacion_latitud',
+        'confirmacion_longitud',
+        'confirmacion_direccion_mapa',
+        'recordatorios_usar_encuesta_24h'
+      ].includes(clave)) {
         if (user?.business_id) {
           const { data: curNeg } = await supabase
             .from('negocios')
@@ -1379,24 +1397,48 @@ const SettingsPage: React.FC = () => {
             .eq('id', user.business_id)
             .single();
           const curBotConfig = (curNeg?.bot_config && typeof curNeg.bot_config === 'object') ? curNeg.bot_config as Record<string, any> : {};
-          const curConf = (curBotConfig.confirmacion_cita && typeof curBotConfig.confirmacion_cita === 'object') ? curBotConfig.confirmacion_cita as Record<string, any> : {};
-          const nextConf: Record<string, any> = { ...curConf };
 
-          if (clave === 'confirmacion_cita_activa') {
-            nextConf.activa = valorAGuardar === 'true';
-          } else if (clave === 'confirmacion_link_ubicacion') {
-            nextConf.link_ubicacion = (valorAGuardar || '').trim();
-          } else if (clave === 'confirmacion_minutos_tolerancia') {
-            const parsedTol = parseInt((valorAGuardar || '').trim(), 10);
-            nextConf.minutos_tolerancia = Number.isFinite(parsedTol) && parsedTol > 0 ? parsedTol : null;
-          } else if (clave === 'confirmacion_mostrar_especialista') {
-            nextConf.mostrar_especialista = valorAGuardar === 'true';
+          if (clave === 'recordatorios_usar_encuesta_24h') {
+            const curRec = (curBotConfig.recordatorios && typeof curBotConfig.recordatorios === 'object') ? curBotConfig.recordatorios as Record<string, any> : {};
+            await supabase
+              .from('negocios')
+              .update({
+                bot_config: {
+                  ...curBotConfig,
+                  recordatorios: { ...curRec, usar_encuesta_24h: valorAGuardar === 'true' }
+                }
+              })
+              .eq('id', user.business_id);
+          } else {
+            const curConf = (curBotConfig.confirmacion_cita && typeof curBotConfig.confirmacion_cita === 'object') ? curBotConfig.confirmacion_cita as Record<string, any> : {};
+            const nextConf: Record<string, any> = { ...curConf };
+
+            if (clave === 'confirmacion_cita_activa') {
+              nextConf.activa = valorAGuardar === 'true';
+            } else if (clave === 'confirmacion_link_ubicacion') {
+              nextConf.link_ubicacion = (valorAGuardar || '').trim();
+            } else if (clave === 'confirmacion_minutos_tolerancia') {
+              const parsedTol = parseInt((valorAGuardar || '').trim(), 10);
+              nextConf.minutos_tolerancia = Number.isFinite(parsedTol) && parsedTol > 0 ? parsedTol : null;
+            } else if (clave === 'confirmacion_mostrar_especialista') {
+              nextConf.mostrar_especialista = valorAGuardar === 'true';
+            } else if (clave === 'confirmacion_enviar_ubicacion_nativa') {
+              nextConf.enviar_ubicacion_nativa = valorAGuardar === 'true';
+            } else if (clave === 'confirmacion_latitud') {
+              const parsedLat = parseFloat((valorAGuardar || '').trim());
+              nextConf.latitud = Number.isFinite(parsedLat) ? parsedLat : null;
+            } else if (clave === 'confirmacion_longitud') {
+              const parsedLng = parseFloat((valorAGuardar || '').trim());
+              nextConf.longitud = Number.isFinite(parsedLng) ? parsedLng : null;
+            } else if (clave === 'confirmacion_direccion_mapa') {
+              nextConf.direccion_mapa = (valorAGuardar || '').trim();
+            }
+
+            await supabase
+              .from('negocios')
+              .update({ bot_config: { ...curBotConfig, confirmacion_cita: nextConf } })
+              .eq('id', user.business_id);
           }
-
-          await supabase
-            .from('negocios')
-            .update({ bot_config: { ...curBotConfig, confirmacion_cita: nextConf } })
-            .eq('id', user.business_id);
         }
       }
 
@@ -2300,6 +2342,93 @@ const SettingsPage: React.FC = () => {
                           className="shrink-0"
                         >
                           {negocioData.confirmacion_mostrar_especialista === 'true' ? (
+                            <ToggleRight size={28} className="text-violet-600 dark:text-violet-400" />
+                          ) : (
+                            <ToggleLeft size={28} className="text-gray-400" />
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Pin de ubicación nativo solo clientas nuevas */}
+                      <div className="space-y-3 rounded-xl bg-gray-50/60 px-4 py-3 dark:bg-white/[0.02]">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="space-y-0.5">
+                            <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200">
+                              <MapPin size={15} /> Enviar pin de mapa nativo (solo clientas nuevas)
+                            </span>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              Solo en la primera visita, envía una tarjeta de mapa real justo después de la confirmación.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextVal = negocioData.confirmacion_enviar_ubicacion_nativa === 'true' ? 'false' : 'true';
+                              handleNegocioFieldChange('confirmacion_enviar_ubicacion_nativa', nextVal);
+                              handleSaveNegocioField('confirmacion_enviar_ubicacion_nativa', nextVal);
+                            }}
+                            className="shrink-0"
+                          >
+                            {negocioData.confirmacion_enviar_ubicacion_nativa === 'true' ? (
+                              <ToggleRight size={28} className="text-violet-600 dark:text-violet-400" />
+                            ) : (
+                              <ToggleLeft size={28} className="text-gray-400" />
+                            )}
+                          </button>
+                        </div>
+
+                        {negocioData.confirmacion_enviar_ubicacion_nativa === 'true' && (
+                          <div className="grid gap-3 pt-1 md:grid-cols-3">
+                            <input
+                              type="number"
+                              step="any"
+                              value={negocioData.confirmacion_latitud || ''}
+                              onChange={(e) => handleNegocioFieldChange('confirmacion_latitud', e.target.value)}
+                              onBlur={() => unsavedNegocioChanges.has('confirmacion_latitud') && handleSaveNegocioField('confirmacion_latitud')}
+                              placeholder="Latitud (ej: -11.494617)"
+                              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 placeholder-gray-400 outline-none focus:border-violet-400 dark:border-white/10 dark:bg-dark-850 dark:text-white"
+                            />
+                            <input
+                              type="number"
+                              step="any"
+                              value={negocioData.confirmacion_longitud || ''}
+                              onChange={(e) => handleNegocioFieldChange('confirmacion_longitud', e.target.value)}
+                              onBlur={() => unsavedNegocioChanges.has('confirmacion_longitud') && handleSaveNegocioField('confirmacion_longitud')}
+                              placeholder="Longitud (ej: -77.208083)"
+                              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 placeholder-gray-400 outline-none focus:border-violet-400 dark:border-white/10 dark:bg-dark-850 dark:text-white"
+                            />
+                            <input
+                              type="text"
+                              value={negocioData.confirmacion_direccion_mapa || ''}
+                              onChange={(e) => handleNegocioFieldChange('confirmacion_direccion_mapa', e.target.value)}
+                              onBlur={() => unsavedNegocioChanges.has('confirmacion_direccion_mapa') && handleSaveNegocioField('confirmacion_direccion_mapa')}
+                              placeholder="Dirección corta en el mapa"
+                              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 placeholder-gray-400 outline-none focus:border-violet-400 dark:border-white/10 dark:bg-dark-850 dark:text-white"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Encuesta interactiva en recordatorio 24h */}
+                      <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-50/60 px-4 py-3 dark:bg-white/[0.02]">
+                        <div className="space-y-0.5">
+                          <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200">
+                            <MessageCircle size={15} /> Usar encuesta interactiva en recordatorio 24h
+                          </span>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            La clienta confirma o pide reagendar en 1 toque. El recordatorio de 3h sigue siendo solo texto corto.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = negocioData.recordatorios_usar_encuesta_24h === 'true' ? 'false' : 'true';
+                            handleNegocioFieldChange('recordatorios_usar_encuesta_24h', nextVal);
+                            handleSaveNegocioField('recordatorios_usar_encuesta_24h', nextVal);
+                          }}
+                          className="shrink-0"
+                        >
+                          {negocioData.recordatorios_usar_encuesta_24h === 'true' ? (
                             <ToggleRight size={28} className="text-violet-600 dark:text-violet-400" />
                           ) : (
                             <ToggleLeft size={28} className="text-gray-400" />
