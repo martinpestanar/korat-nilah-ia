@@ -1164,13 +1164,21 @@ const SettingsPage: React.FC = () => {
         try {
           const { data: negData } = await supabase
             .from('negocios')
-            .select('antiguedad_numero_whatsapp, limite_diario_texto, limite_diario_imagen')
+            .select('antiguedad_numero_whatsapp, limite_diario_texto, limite_diario_imagen, bot_config')
             .eq('id', user.business_id)
             .single();
           if (negData) {
             if (!dataMap['antiguedad_numero_whatsapp']) dataMap['antiguedad_numero_whatsapp'] = negData.antiguedad_numero_whatsapp || 'maduro_3anios';
             if (!dataMap['limite_diario_texto']) dataMap['limite_diario_texto'] = String(negData.limite_diario_texto || 120);
             if (!dataMap['limite_diario_imagen']) dataMap['limite_diario_imagen'] = String(negData.limite_diario_imagen || 50);
+
+            const confCita = (negData.bot_config as Record<string, any> | null)?.confirmacion_cita;
+            if (confCita && typeof confCita === 'object') {
+              if (!dataMap['confirmacion_cita_activa']) dataMap['confirmacion_cita_activa'] = String(Boolean(confCita.activa));
+              if (!dataMap['confirmacion_link_ubicacion'] && confCita.link_ubicacion) dataMap['confirmacion_link_ubicacion'] = String(confCita.link_ubicacion);
+              if (!dataMap['confirmacion_minutos_tolerancia'] && confCita.minutos_tolerancia != null) dataMap['confirmacion_minutos_tolerancia'] = String(confCita.minutos_tolerancia);
+              if (!dataMap['confirmacion_mostrar_especialista']) dataMap['confirmacion_mostrar_especialista'] = String(Boolean(confCita.mostrar_especialista));
+            }
           }
         } catch (negErr) {
           console.warn('Error loading antiban fields from negocios:', negErr);
@@ -1362,6 +1370,33 @@ const SettingsPage: React.FC = () => {
           if (clave === 'limite_diario_texto') updateObj.limite_diario_texto = parseInt(valorAGuardar, 10) || 120;
           if (clave === 'limite_diario_imagen') updateObj.limite_diario_imagen = parseInt(valorAGuardar, 10) || 50;
           await supabase.from('negocios').update(updateObj).eq('id', user.business_id);
+        }
+      } else if (['confirmacion_cita_activa', 'confirmacion_link_ubicacion', 'confirmacion_minutos_tolerancia', 'confirmacion_mostrar_especialista'].includes(clave)) {
+        if (user?.business_id) {
+          const { data: curNeg } = await supabase
+            .from('negocios')
+            .select('bot_config')
+            .eq('id', user.business_id)
+            .single();
+          const curBotConfig = (curNeg?.bot_config && typeof curNeg.bot_config === 'object') ? curNeg.bot_config as Record<string, any> : {};
+          const curConf = (curBotConfig.confirmacion_cita && typeof curBotConfig.confirmacion_cita === 'object') ? curBotConfig.confirmacion_cita as Record<string, any> : {};
+          const nextConf: Record<string, any> = { ...curConf };
+
+          if (clave === 'confirmacion_cita_activa') {
+            nextConf.activa = valorAGuardar === 'true';
+          } else if (clave === 'confirmacion_link_ubicacion') {
+            nextConf.link_ubicacion = (valorAGuardar || '').trim();
+          } else if (clave === 'confirmacion_minutos_tolerancia') {
+            const parsedTol = parseInt((valorAGuardar || '').trim(), 10);
+            nextConf.minutos_tolerancia = Number.isFinite(parsedTol) && parsedTol > 0 ? parsedTol : null;
+          } else if (clave === 'confirmacion_mostrar_especialista') {
+            nextConf.mostrar_especialista = valorAGuardar === 'true';
+          }
+
+          await supabase
+            .from('negocios')
+            .update({ bot_config: { ...curBotConfig, confirmacion_cita: nextConf } })
+            .eq('id', user.business_id);
         }
       }
 
@@ -2177,6 +2212,99 @@ const SettingsPage: React.FC = () => {
                             className="mt-1 w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 outline-none dark:text-white"
                           />
                         </label>
+                      </div>
+                    </div>
+
+                    {/* Confirmación automática al agendar */}
+                    <div className="space-y-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm dark:border-white/5 dark:bg-[#1f1f1f]">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                            <CheckCircle2 size={15} className="text-violet-500" /> Confirmación Automática al Agendar
+                          </h3>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Envía un mensaje de confirmación por WhatsApp minutos después de registrar una cita (sin pisar los recordatorios de 24h y 3h).
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = negocioData.confirmacion_cita_activa === 'true' ? 'false' : 'true';
+                            handleNegocioFieldChange('confirmacion_cita_activa', nextVal);
+                            handleSaveNegocioField('confirmacion_cita_activa', nextVal);
+                          }}
+                          className="flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-semibold transition-colors hover:bg-gray-50 dark:hover:bg-white/5"
+                        >
+                          {negocioData.confirmacion_cita_activa === 'true' ? (
+                            <>
+                              <ToggleRight size={28} className="text-violet-600 dark:text-violet-400" />
+                              <span className="text-violet-600 dark:text-violet-400">Activa</span>
+                            </>
+                          ) : (
+                            <>
+                              <ToggleLeft size={28} className="text-gray-400" />
+                              <span className="text-gray-500 dark:text-gray-400">Inactiva</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div className="group space-y-1.5 rounded-xl border border-transparent bg-gray-50/50 p-4 transition-colors hover:bg-gray-50 dark:bg-white/[0.01] dark:hover:bg-white/[0.02]">
+                          <label className="flex flex-col gap-1 text-sm font-medium text-gray-600 dark:text-gray-300">
+                            <span className="flex items-center gap-1.5"><MapPin size={15} /> Link de Google Maps</span>
+                            <input
+                              type="url"
+                              value={negocioData.confirmacion_link_ubicacion || ''}
+                              onChange={(e) => handleNegocioFieldChange('confirmacion_link_ubicacion', e.target.value)}
+                              onBlur={() => unsavedNegocioChanges.has('confirmacion_link_ubicacion') && handleSaveNegocioField('confirmacion_link_ubicacion')}
+                              placeholder="https://maps.app.goo.gl/..."
+                              className="mt-1 w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 outline-none dark:text-white"
+                            />
+                          </label>
+                        </div>
+
+                        <div className="group space-y-1.5 rounded-xl border border-transparent bg-gray-50/50 p-4 transition-colors hover:bg-gray-50 dark:bg-white/[0.01] dark:hover:bg-white/[0.02]">
+                          <label className="flex flex-col gap-1 text-sm font-medium text-gray-600 dark:text-gray-300">
+                            <span className="flex items-center gap-1.5"><Clock size={15} /> Tolerancia máxima de espera (min)</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={120}
+                              value={negocioData.confirmacion_minutos_tolerancia || ''}
+                              onChange={(e) => handleNegocioFieldChange('confirmacion_minutos_tolerancia', e.target.value)}
+                              onBlur={() => unsavedNegocioChanges.has('confirmacion_minutos_tolerancia') && handleSaveNegocioField('confirmacion_minutos_tolerancia')}
+                              placeholder="Ej: 15 (vacío = no mostrar)"
+                              className="mt-1 w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 outline-none dark:text-white"
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between rounded-xl bg-gray-50/60 px-4 py-3 dark:bg-white/[0.02]">
+                        <div className="space-y-0.5">
+                          <span className="flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200">
+                            <Users size={15} /> Incluir nombre de especialista
+                          </span>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Si lo desactivas, solo se enviarán el servicio y el horario.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = negocioData.confirmacion_mostrar_especialista === 'true' ? 'false' : 'true';
+                            handleNegocioFieldChange('confirmacion_mostrar_especialista', nextVal);
+                            handleSaveNegocioField('confirmacion_mostrar_especialista', nextVal);
+                          }}
+                          className="shrink-0"
+                        >
+                          {negocioData.confirmacion_mostrar_especialista === 'true' ? (
+                            <ToggleRight size={28} className="text-violet-600 dark:text-violet-400" />
+                          ) : (
+                            <ToggleLeft size={28} className="text-gray-400" />
+                          )}
+                        </button>
                       </div>
                     </div>
 
