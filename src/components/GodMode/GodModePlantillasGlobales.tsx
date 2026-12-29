@@ -52,7 +52,9 @@ const FLUJOS_DISPONIBLES = [
   { flujo: 'cuidados_dia4', tiempo: 'tiempo_2', categoria: 'cuidados', label: 'Cuidados — Paso 2: Día 4 (Check-in & Rutina)' },
   { flujo: 'cuidados_dia10', tiempo: 'tiempo_3', categoria: 'cuidados', label: 'Cuidados — Paso 3: Día 10 (Acompañamiento & Biología)' },
 
-  // Recordatorios
+  // Recordatorios y Confirmaciones
+  { flujo: 'confirmacion_cita', tiempo: 'tiempo_0', categoria: 'recordatorio', label: 'Confirmación al Agendar — 1 Cita (Singular)' },
+  { flujo: 'confirmacion_cita_multiple', tiempo: 'tiempo_0', categoria: 'recordatorio', label: 'Confirmación al Agendar — 2+ Citas Agrupadas (Plural)' },
   { flujo: 'recordatorio_24h', tiempo: 'tiempo_1', categoria: 'recordatorio', label: 'Recordatorio — 24 Horas Antes de la Cita' },
   { flujo: 'recordatorio_3h', tiempo: 'tiempo_2', categoria: 'recordatorio', label: 'Recordatorio — 3 Horas Antes de la Cita (Alerta Inmediata)' },
 
@@ -477,7 +479,9 @@ export const GodModePlantillasGlobales: React.FC = () => {
       flujosMap.forEach((items, flujoKey) => {
         let titulo = flujoKey;
         let icono = '📁';
-        if (flujoKey.startsWith('recordatorio_24h')) { titulo = 'Recordatorio Cita (24 Horas Antes)'; icono = '⏰'; }
+        if (flujoKey === 'confirmacion_cita') { titulo = 'Confirmación de Cita (1 Servicio)'; icono = '✅'; }
+        else if (flujoKey === 'confirmacion_cita_multiple') { titulo = 'Confirmación de Citas (2+ Agrupadas)'; icono = '✅'; }
+        else if (flujoKey.startsWith('recordatorio_24h')) { titulo = 'Recordatorio Cita (24 Horas Antes)'; icono = '⏰'; }
         else if (flujoKey.startsWith('recordatorio_3h')) { titulo = 'Recordatorio Cita (3 Horas Antes - Alerta)'; icono = '⚡'; }
         else if (flujoKey.startsWith('retoque')) { titulo = 'Retoque & Mantenimiento (18-24 Días)'; icono = '💅'; }
         else if (flujoKey.startsWith('rescate')) { titulo = 'Rescate de Inactivas (45d / 75d / 120d)'; icono = '🫀'; }
