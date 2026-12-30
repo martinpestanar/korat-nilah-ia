@@ -5792,13 +5792,32 @@ const CalendarPage: React.FC = () => {
             <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
               {errorModalMsg}
             </p>
-            <button
-              type="button"
-              onClick={() => setErrorModalMsg(null)}
-              className="w-full rounded-2xl bg-gradient-to-r from-primary to-violet-600 py-3.5 px-4 text-sm font-bold text-white transition-all hover:opacity-95 active:scale-95 shadow-lg shadow-primary/30"
-            >
-              Entendido / Ajustar Horario
-            </button>
+            <div className="flex flex-col gap-2.5">
+              {errorModalMsg.includes('Agendar igual (solo esta cita)') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAllowSingleOverbook(true);
+                    setFormError(null);
+                    setErrorModalMsg(null);
+                  }}
+                  className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 py-3.5 px-4 text-sm font-extrabold text-white transition-all active:scale-95 shadow-lg shadow-indigo-500/25"
+                >
+                  ⚡ Agendar igual (solo esta cita)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setErrorModalMsg(null)}
+                className={
+                  errorModalMsg.includes('Agendar igual (solo esta cita)')
+                    ? 'w-full rounded-2xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card py-3 px-4 text-sm font-bold text-gray-700 dark:text-gray-200 transition-all hover:bg-gray-50 dark:hover:bg-white/5 active:scale-95'
+                    : 'w-full rounded-2xl bg-gradient-to-r from-primary to-violet-600 py-3.5 px-4 text-sm font-bold text-white transition-all hover:opacity-95 active:scale-95 shadow-lg shadow-primary/30'
+                }
+              >
+                Entendido / Ajustar Horario
+              </button>
+            </div>
           </div>
         </div>,
         document.body
