@@ -5800,6 +5800,7 @@ const CalendarPage: React.FC = () => {
                     setAllowSingleOverbook(true);
                     setFormError(null);
                     setErrorModalMsg(null);
+                    toast.success('Listo, ahora toca "Guardar Cita" para confirmar en paralelo.');
                   }}
                   className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 py-3.5 px-4 text-sm font-extrabold text-white transition-all active:scale-95 shadow-lg shadow-indigo-500/25"
                 >
